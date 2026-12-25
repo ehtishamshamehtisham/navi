@@ -41,7 +41,7 @@ function getCustomerFacingState(zone) {
         label: 'Awaiting registrar approval',
         badge: 'AWAITING_APPROVAL',
         badgeColor: '#ff8a24',
-        description: 'Nameservers submitted to HostyIndia registry and are currently pending administrator approval.',
+        description: 'Nameservers submitted to the domain registry and are currently pending administrator approval.',
         step: 2,
         isDnsActive: false,
       };
@@ -270,7 +270,7 @@ async function submitNameservers({ domain: domainInput, confirmAction = true, fo
     await dnsStore.addNotification(cleanDomain, {
       type: 'NS_SUBMITTED',
       title: 'Nameserver Update Submitted',
-      message: `Cloudflare nameservers (${nameServers.join(', ')}) submitted to HostyIndia for ${cleanDomain}. Request is pending HostyIndia Administrator approval.`,
+      message: `Cloudflare nameservers (${nameServers.join(', ')}) submitted to registry for ${cleanDomain}. Request is pending Registrar Administrator approval.`,
       target: 'both',
     });
     await dnsStore.addLog(cleanDomain, 'PENDING_APPROVAL', 'Nameservers submitted to HostyIndia. Waiting for HostyIndia Administrator approval.');
@@ -278,7 +278,7 @@ async function submitNameservers({ domain: domainInput, confirmAction = true, fo
     await dnsStore.addNotification(cleanDomain, {
       type: 'NS_APPROVED',
       title: 'Nameserver Update Approved',
-      message: `HostyIndia confirmed immediate nameserver update for ${cleanDomain}.`,
+      message: `Registry confirmed immediate nameserver update for ${cleanDomain}.`,
       target: 'both',
     });
     await dnsStore.addLog(cleanDomain, 'APPROVED', 'Nameservers updated at registrar.');
@@ -400,7 +400,7 @@ async function verifyDomainNameservers(domainInput) {
       await dnsStore.addNotification(cleanDomain, {
         type: 'NS_REJECTED',
         title: 'Nameserver Update Rejected',
-        message: `HostyIndia Administrator rejected the nameserver update request for ${cleanDomain}.`,
+        message: `Registry Administrator rejected the nameserver update request for ${cleanDomain}.`,
         target: 'both',
       });
       await dnsStore.addLog(cleanDomain, 'REJECTED', 'HostyIndia administrator rejected nameserver change.');
@@ -410,7 +410,7 @@ async function verifyDomainNameservers(domainInput) {
         await dnsStore.addNotification(cleanDomain, {
           type: 'APPROVAL_CONFIRMED',
           title: 'Nameserver Approval Confirmed',
-          message: `HostyIndia has approved and updated nameservers for ${cleanDomain} to Cloudflare (${assignedCfNs.join(', ')}).`,
+          message: `Registry has approved and updated nameservers for ${cleanDomain} to Cloudflare (${assignedCfNs.join(', ')}).`,
           target: 'both',
         });
         await dnsStore.addLog(cleanDomain, 'APPROVAL_CONFIRMED', `Nameservers approved by HostyIndia: ${liveRegistrarNs.join(', ')}`);

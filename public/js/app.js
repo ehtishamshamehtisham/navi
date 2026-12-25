@@ -1481,7 +1481,7 @@ window.submitDomainRegistration = async function () {
 
     const confRegNs = document.getElementById("confRegistrarNs");
     if (confRegNs) {
-      confRegNs.textContent = "HostyIndia Default Nameservers (auto-assigned by registry)";
+      confRegNs.textContent = "WebNavi Default Nameservers (auto-assigned by registry)";
     }
 
     const confExp = document.getElementById("confExpiryDate");

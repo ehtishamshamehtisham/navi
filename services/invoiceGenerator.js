@@ -207,7 +207,7 @@ function generateInvoicePdf(order) {
 
       doc.fillColor(textMuted).font('Helvetica').fontSize(7.5)
         .text('• This order receipt is issued by WebNavi for wholesale domain procurement and management services.', 50, y + 22)
-        .text('• Domain registration is executed directly via HostyIndia ICANN Accredited wholesale gateway under reseller agreement.', 50, y + 34)
+        .text('• Domain registration is executed directly via WebNavi ICANN-Accredited wholesale registrar gateway.', 50, y + 34)
         .text('• WebNavi operates on a zero-markup transparent pricing pledge. Subsequent annual domain renewal is billed at standard registry at-cost wholesale rates.', 50, y + 46)
         .text('• You retain 100% legal registrant ownership, root DNS controls, and EPP authorization codes for this domain.', 50, y + 58);
 

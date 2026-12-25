@@ -644,7 +644,7 @@
             <span class="cart-count-pill" id="cartHeaderCount">0 Items</span>
           </h1>
           <p style="color:#7b9489; font-size:0.9rem; margin:0.4rem 0 0 0;">
-            Direct ICANN registration via HostyIndia gateway with transparent renewal rates and Cloudflare DNS.
+            Direct ICANN registration via WebNavi registry gateway with transparent renewal rates and Cloudflare DNS.
           </p>
         </div>
         <a href="/" class="btn btn-dark" style="padding:0.65rem 1.15rem; font-size:0.85rem;">
@@ -751,7 +751,7 @@
             <div id="regStep1">
               <p style="font-size: 0.82rem; color: #9cb1a6; margin-bottom: 1.25rem;">
                 ICANN requires valid legal registrant contact details to register any domain name. Registered securely
-                via HostyIndia.
+                via WebNavi ICANN Gateway.
               </p>
 
               <form id="cartRegistrantForm">
@@ -1005,7 +1005,7 @@
           <div
             style="margin-top:1rem; display:flex; flex-direction:column; gap:0.45rem; font-size:0.75rem; color:#7b9489; font-family:var(--font-mono);">
             <div>🔒 256-bit Encrypted Checkout</div>
-            <div>⚡ Direct HostyIndia ICANN Gateway</div>
+            <div>⚡ Direct WebNavi ICANN Gateway</div>
             <div>📄 Instant PDF Tax Invoice</div>
           </div>
         </aside>
@@ -1536,7 +1536,7 @@
 
               document.getElementById("confDomainName").textContent = data.domain || item.domain;
               document.getElementById("confOrderId").textContent = data.orderId || "Confirmed";
-              document.getElementById("confRegistrarRef").textContent = data.registrarRef || "HostyIndia Gateway";
+              document.getElementById("confRegistrarRef").textContent = data.registrarRef || "WebNavi Registry Gateway";
               document.getElementById("confExpiryDate").textContent = data.expiresAt
                 ? new Date(data.expiresAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
                 : "1 Year from Today";

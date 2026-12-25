@@ -788,7 +788,7 @@ async function handleSetupDns(req, res, next) {
       dnsConfigured: true,
       nameserverApprovalStatus: nsSyncResult ? nsSyncResult.approvalStatus : (zone ? zone.approvalStatus : 'PENDING_APPROVAL'),
       customerFacing: nsSyncResult ? nsSyncResult.customerFacing : nameserverSync.getCustomerFacingState(zone),
-      message: `Cloudflare DNS zone provisioned and nameservers submitted to HostyIndia for ${order.domain}!`,
+      message: `Cloudflare DNS zone provisioned and nameservers submitted to registry for ${order.domain}!`,
       order: updatedOrder,
     });
   } catch (error) {
