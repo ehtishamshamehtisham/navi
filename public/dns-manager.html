@@ -6,6 +6,7 @@
   <title>DNS Manager — WebNavi Cloudflare Orchestrator</title>
   <link rel="icon" type="image/svg+xml" href="/webnavi-logo-mark.svg">
   <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/mobile-nav.js" defer></script>
   <style>
     body {
       background: #03140e;
@@ -15,33 +16,16 @@
       padding: 0;
       min-height: 100vh;
     }
-    .header-bar {
-      background: #041a13;
-      border-bottom: 1px solid #1a382d;
-      padding: 1rem 2rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand-title {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 1.2rem;
-      text-decoration: none;
-    }
-    .container {
-      max-width: 1000px;
-      margin: 2rem auto;
-      padding: 0 1.5rem;
+    .dns-container {
+      max-width: 1040px;
+      margin: 2rem auto 4rem;
+      padding: 0 1.25rem;
     }
     .card {
       background: #051912;
       border: 1px solid #1a382d;
       border-radius: 12px;
-      padding: 1.75rem;
+      padding: 1.5rem 1.75rem;
       margin-bottom: 1.5rem;
       box-shadow: 0 8px 24px rgba(0,0,0,0.4);
     }
@@ -49,13 +33,20 @@
       background: rgba(0, 229, 153, 0.15);
       color: #00e599;
       border: 1px solid rgba(0, 229, 153, 0.3);
-      padding: 0.25rem 0.65rem;
+      padding: 0.25rem 0.7rem;
       border-radius: 999px;
       font-size: 0.75rem;
       font-weight: 700;
+      display: inline-block;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .records-table {
       width: 100%;
+      min-width: 620px;
       border-collapse: collapse;
       margin-top: 1rem;
       font-size: 0.88rem;
@@ -81,6 +72,11 @@
       cursor: pointer;
       border: none;
       transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
     }
     .btn-emerald {
       background: #00e599;
@@ -88,6 +84,13 @@
     }
     .btn-emerald:hover {
       background: #33ebb0;
+    }
+    .btn-yellow {
+      background: #ffd43b;
+      color: #020c08;
+    }
+    .btn-yellow:hover {
+      background: #ffe066;
     }
     .btn-danger {
       background: rgba(239, 68, 68, 0.15);
@@ -99,7 +102,7 @@
     }
     .form-row {
       display: grid;
-      grid-template-columns: 120px 1fr 1.5fr 100px auto;
+      grid-template-columns: 120px 1fr 1.5fr 110px auto;
       gap: 0.75rem;
       align-items: center;
       margin-top: 1rem;
@@ -116,130 +119,347 @@
       border-radius: 6px;
       font-size: 0.85rem;
       outline: none;
+      width: 100%;
+      box-sizing: border-box;
     }
     .input-field:focus {
       border-color: #00e599;
+    }
+    .zone-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .domain-selector-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+    @media (max-width: 768px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 1.15rem;
+      }
     }
   </style>
 </head>
 <body>
 
-  <header class="header-bar">
-    <a href="/" class="brand-title">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00e599" stroke-width="2.5">
-        <polyline points="4 17 9 7 12 13 15 7 20 17" />
-      </svg>
-      <span>WebNavi DNS Control Panel</span>
-    </a>
-    <span class="badge-active">Authoritative Cloudflare Anycast</span>
-  </header>
+  <!-- Navigation -->
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-glyph">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+            <polyline points="4 17 9 7 12 13 15 7 20 17" />
+          </svg>
+        </span>
+        <span>WebNavi</span>
+      </a>
 
-  <div class="container">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <span style="font-size:0.8rem;color:#7b9489;text-transform:uppercase;letter-spacing:0.05em;font-weight:700;">Active Domain Zone</span>
-          <h2 style="margin:0.25rem 0 0 0;font-size:1.5rem;color:#ffffff;" id="zoneDomainName">Loading domain...</h2>
-          <span style="font-size:0.8rem;color:#ffd43b;font-family:monospace;" id="zoneIdLabel">Zone: ...</span>
-        </div>
-        <button class="btn btn-emerald" onclick="loadDnsRecords()">&#8635; Refresh Live Records</button>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="/" class="nav-link">Home</a></li>
+          <li><a href="/#how-it-works" class="nav-link">How It Works</a></li>
+          <li class="nav-item-dropdown">
+            <a href="/#the-math" class="nav-link nav-dropdown-trigger" id="pricingDropdownTrigger" aria-haspopup="true" aria-expanded="false">
+              <span>Pricing</span>
+              <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </a>
+            <div class="nav-dropdown-menu" aria-labelledby="pricingDropdownTrigger">
+              <a href="/domains" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                  </svg>
+                  <span class="pricing-item-name">Domain</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+              <a href="/hosting" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
+                  </svg>
+                  <span class="pricing-item-name">Hosting</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+              <a href="/website" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                  </svg>
+                  <span class="pricing-item-name">Websites</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+              <a href="/seo" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
+                  </svg>
+                  <span class="pricing-item-name">SEO / GEO / AEO</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+              <a href="/videos" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                  </svg>
+                  <span class="pricing-item-name">Brand / Promotional Videos</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+            </div>
+          </li>
+          <li><a href="/#builder" class="nav-link">The Builder</a></li>
+          <li><a href="/#founder-note" class="nav-link">Founder Note</a></li>
+          <li><a href="/contact" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/login" class="nav-link" id="navCustomerLink" style="font-size:0.85rem; font-weight:600; text-decoration:none; color:#d7e0db;">Sign In</a>
       </div>
     </div>
+  </header>
 
-    <!-- Add New Record Form -->
-    <div class="card">
-      <h3 style="margin:0 0 0.5rem 0;font-size:1.1rem;color:#ffffff;">Add / Point DNS Record</h3>
-      <p style="margin:0 0 1rem 0;font-size:0.82rem;color:#7b9489;">Point your root domain (@) or subdomain (www) to your Render web service, VPS, or hosting provider.</p>
-
-      <form id="addRecordForm" onsubmit="handleAddRecord(event)">
-        <div class="form-row">
-          <select id="recordType" class="input-field" required>
-            <option value="A">A Record</option>
-            <option value="CNAME">CNAME</option>
-            <option value="TXT">TXT</option>
-            <option value="MX">MX</option>
-          </select>
-          <input type="text" id="recordName" class="input-field" placeholder="@ or www" required>
-          <input type="text" id="recordContent" class="input-field" placeholder="Target IP or hostname" required>
-          <select id="recordProxied" class="input-field">
-            <option value="false">DNS Only</option>
-            <option value="true">Proxied</option>
-          </select>
-          <button type="submit" class="btn btn-emerald" id="btnAddRecord">+ Add Record</button>
-        </div>
-      </form>
-      <div id="addFeedback" style="display:none;margin-top:0.75rem;padding:0.6rem;border-radius:6px;font-size:0.82rem;"></div>
+  <div class="dns-container">
+    <!-- Auth Required State -->
+    <div id="dnsAuthNotice" class="card" style="display:none; text-align:center; padding:2.5rem 1.5rem;">
+      <h2 style="margin:0 0 0.5rem 0; color:#ffffff;">Sign in to Manage Your DNS</h2>
+      <p style="margin:0 0 1.25rem 0; color:#8ba396; font-size:0.9rem;">
+        Please sign in to your WebNavi customer account to view and manage DNS records for your registered domains.
+      </p>
+      <a href="/login" class="btn btn-yellow">Sign In to Account &rarr;</a>
     </div>
 
-    <!-- Records Table -->
-    <div class="card">
-      <h3 style="margin:0 0 0.5rem 0;font-size:1.1rem;color:#ffffff;">Live Cloudflare DNS Records</h3>
-      <table class="records-table">
-        <thead>
-          <tr>
-            <th>Type</th>
-            <th>Name</th>
-            <th>Value / Points To</th>
-            <th>Proxy</th>
-            <th>TTL</th>
-            <th style="text-align:right;">Action</th>
-          </tr>
-        </thead>
-        <tbody id="recordsTbody">
-          <tr><td colspan="6" style="text-align:center;color:#7b9489;padding:2rem;">Loading live DNS records from Cloudflare...</td></tr>
-        </tbody>
-      </table>
+    <!-- Empty State -->
+    <div id="dnsEmptyNotice" class="card" style="display:none; text-align:center; padding:2.5rem 1.5rem;">
+      <h2 style="margin:0 0 0.5rem 0; color:#ffffff;">No Registered Domains Yet</h2>
+      <p style="margin:0 0 1.25rem 0; color:#8ba396; font-size:0.9rem;">
+        Register a domain first to unlock Cloudflare Anycast DNS management.
+      </p>
+      <a href="/domains" class="btn btn-yellow">Find &amp; Register a Domain &rarr;</a>
+    </div>
+
+    <!-- Active DNS Manager -->
+    <div id="dnsWorkspace" style="display:none;">
+      <div class="card">
+        <div class="zone-header-row">
+          <div>
+            <span style="font-size:0.78rem;color:#7b9489;text-transform:uppercase;letter-spacing:0.05em;font-weight:700;">Active Domain Zone</span>
+            <h2 style="margin:0.25rem 0 0 0;font-size:1.5rem;color:#ffffff;" id="zoneDomainName">Loading domain...</h2>
+            <div style="margin-top:0.35rem; display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+              <span style="font-size:0.8rem;color:#ffd43b;font-family:monospace;" id="zoneIdLabel">Zone: ...</span>
+              <span class="badge-active" id="zoneStatusBadge">Active</span>
+            </div>
+            <div class="domain-selector-bar" id="domainSelectorBar" style="display:none;">
+              <label for="domainSelect" style="font-size:0.78rem; color:#9cb1a6;">Switch Domain:</label>
+              <select id="domainSelect" class="input-field" style="width:auto; min-width:220px;" onchange="handleDomainSwitch(this.value)"></select>
+            </div>
+          </div>
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <a href="/profile" class="btn" style="background:#0a261c; color:#d7e0db; border:1px solid #1a382d;">&larr; Dashboard</a>
+            <button class="btn btn-emerald" onclick="loadDnsRecords()">&#8635; Refresh Live Records</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add New Record Form -->
+      <div class="card">
+        <h3 style="margin:0 0 0.5rem 0;font-size:1.1rem;color:#ffffff;">Add / Point DNS Record</h3>
+        <p style="margin:0 0 1rem 0;font-size:0.82rem;color:#7b9489;">Point your root domain (@) or subdomain (www) to Vercel, your VPS, or hosting provider.</p>
+
+        <form id="addRecordForm" onsubmit="handleAddRecord(event)">
+          <div class="form-row">
+            <select id="recordType" class="input-field" required>
+              <option value="A">A Record</option>
+              <option value="CNAME">CNAME</option>
+              <option value="TXT">TXT</option>
+              <option value="MX">MX</option>
+            </select>
+            <input type="text" id="recordName" class="input-field" placeholder="@ or www" required>
+            <input type="text" id="recordContent" class="input-field" placeholder="Target IP or hostname" required>
+            <select id="recordProxied" class="input-field">
+              <option value="false">DNS Only</option>
+              <option value="true">Proxied</option>
+            </select>
+            <button type="submit" class="btn btn-emerald" id="btnAddRecord">+ Add Record</button>
+          </div>
+        </form>
+        <div id="addFeedback" style="display:none;margin-top:0.75rem;padding:0.6rem;border-radius:6px;font-size:0.82rem;"></div>
+      </div>
+
+      <!-- Records Table -->
+      <div class="card">
+        <h3 style="margin:0 0 0.5rem 0;font-size:1.1rem;color:#ffffff;">Live Cloudflare DNS Records</h3>
+        <div class="table-wrap">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Name</th>
+                <th>Value / Points To</th>
+                <th>Proxy</th>
+                <th>TTL</th>
+                <th style="text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTbody">
+              <tr><td colspan="6" style="text-align:center;color:#7b9489;padding:2rem;">Loading live DNS records from Cloudflare...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 
   <script>
-    let currentZoneId = 'e9cedcc9e184e2831a9ae52dae17cda0'; // digitalproducthb.shop
-    let currentDomain = 'digitalproducthb.shop';
+    let currentDomain = '';
+    let customerDomains = [];
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function updateNavbarAuth() {
+      try {
+        const res = await fetch('/api/customer/me');
+        const data = await res.json();
+        const navLink = document.getElementById('navCustomerLink');
+        if (res.ok && data && data.success && data.customer && navLink) {
+          navLink.textContent = 'Profile';
+          navLink.href = '/profile';
+          navLink.style.color = '#00e599';
+          navLink.style.fontWeight = '700';
+        }
+      } catch (e) {}
+    }
 
     async function init() {
-      document.getElementById('zoneDomainName').textContent = currentDomain;
-      document.getElementById('zoneIdLabel').textContent = 'Cloudflare Zone ID: ' + currentZoneId;
+      await updateNavbarAuth();
+
+      try {
+        const dashRes = await fetch('/api/customer/dashboard-data');
+        if (dashRes.status === 401) {
+          document.getElementById('dnsAuthNotice').style.display = 'block';
+          return;
+        }
+        const dashData = await dashRes.json();
+        customerDomains = Array.isArray(dashData.domains) ? dashData.domains : [];
+
+        if (customerDomains.length === 0) {
+          document.getElementById('dnsEmptyNotice').style.display = 'block';
+          return;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const requested = (params.get('domain') || '').trim().toLowerCase();
+        const matched = requested ? customerDomains.find(d => (d.domain || '').toLowerCase() === requested) : null;
+        currentDomain = (matched ? matched.domain : customerDomains[0].domain).toLowerCase();
+
+        if (customerDomains.length > 1) {
+          const sel = document.getElementById('domainSelect');
+          sel.innerHTML = customerDomains.map(d => {
+            const dom = (d.domain || '').toLowerCase();
+            return `<option value="${escapeHtml(dom)}" ${dom === currentDomain ? 'selected' : ''}>${escapeHtml(dom)}</option>`;
+          }).join('');
+          document.getElementById('domainSelectorBar').style.display = 'flex';
+        }
+
+        document.getElementById('dnsWorkspace').style.display = 'block';
+        await loadDnsRecords();
+      } catch (err) {
+        document.getElementById('dnsAuthNotice').style.display = 'block';
+      }
+    }
+
+    async function handleDomainSwitch(domain) {
+      if (!domain) return;
+      currentDomain = domain.trim().toLowerCase();
+      const url = new URL(window.location.href);
+      url.searchParams.set('domain', currentDomain);
+      window.history.replaceState({}, '', url.toString());
       await loadDnsRecords();
     }
 
     async function loadDnsRecords() {
+      if (!currentDomain) return;
+      document.getElementById('zoneDomainName').textContent = currentDomain;
       const tbody = document.getElementById('recordsTbody');
       tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#7b9489;padding:2rem;">Loading live DNS records...</td></tr>';
 
       try {
-        const res = await fetch('/api/dns/zones/' + currentZoneId + '/records');
+        const res = await fetch('/api/dns/customer/domain/' + encodeURIComponent(currentDomain) + '/records');
         const data = await res.json();
 
-        if (!data.success && !Array.isArray(data.records)) {
-          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#f87171;padding:2rem;">Error: ' + (data.error || 'Failed to fetch') + '</td></tr>';
+        document.getElementById('zoneIdLabel').textContent = data.zoneId
+          ? ('Cloudflare Zone ID: ' + data.zoneId)
+          : ('Nameservers: ' + ((data.nameservers && data.nameservers.length) ? data.nameservers.join(', ') : 'Pending'));
+
+        const statusBadge = document.getElementById('zoneStatusBadge');
+        if (statusBadge) {
+          statusBadge.textContent = data.dnsStatus || 'ACTIVE';
+        }
+
+        if (!res.ok || (!data.success && !Array.isArray(data.records))) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#f87171;padding:2rem;">Error: ' + escapeHtml(data.error || 'Failed to fetch') + '</td></tr>';
           return;
         }
 
         const records = data.records || [];
         if (records.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#7b9489;padding:2rem;">No DNS records found.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#7b9489;padding:2rem;">No DNS records found yet. Add one above to get started.</td></tr>';
           return;
         }
 
         tbody.innerHTML = records.map(r => `
           <tr>
-            <td><strong style="color:#ffd43b;">${r.type}</strong></td>
-            <td style="font-family:monospace;color:#00e599;">${r.name}</td>
-            <td style="font-family:monospace;word-break:break-all;">${r.content}</td>
-            <td>${r.proxied ? '<span style="color:#f59e0b;">Proxied ☁️</span>' : '<span style="color:#7b9489;">DNS Only</span>'}</td>
-            <td>${r.ttl === 1 ? 'Auto' : r.ttl + 's'}</td>
+            <td><strong style="color:#ffd43b;">${escapeHtml(r.type)}</strong></td>
+            <td style="font-family:monospace;color:#00e599;">${escapeHtml(r.name)}</td>
+            <td style="font-family:monospace;word-break:break-all;">${escapeHtml(r.content)}</td>
+            <td>${r.proxied ? '<span style="color:#f59e0b;">Proxied</span>' : '<span style="color:#7b9489;">DNS Only</span>'}</td>
+            <td>${r.ttl === 1 ? 'Auto' : escapeHtml(r.ttl) + 's'}</td>
             <td style="text-align:right;">
-              <button class="btn btn-danger" onclick="deleteRecord('${r.id}', '${r.name}')">Delete</button>
+              <button class="btn btn-danger" onclick="deleteRecord('${escapeHtml(r.id)}', '${escapeHtml(r.name)}')">Delete</button>
             </td>
           </tr>
         `).join('');
       } catch (err) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#f87171;padding:2rem;">Exception: ' + err.message + '</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#f87171;padding:2rem;">Exception: ' + escapeHtml(err.message) + '</td></tr>';
       }
     }
 
     async function handleAddRecord(e) {
       e.preventDefault();
+      if (!currentDomain) return;
       const fb = document.getElementById('addFeedback');
       fb.style.display = 'block';
       fb.style.background = '#041a13';
@@ -247,21 +467,19 @@
       fb.textContent = 'Submitting record to Cloudflare...';
 
       const type = document.getElementById('recordType').value;
-      let name = document.getElementById('recordName').value.trim();
+      const name = document.getElementById('recordName').value.trim();
       const content = document.getElementById('recordContent').value.trim();
       const proxied = document.getElementById('recordProxied').value === 'true';
 
-      if (name === '@') name = currentDomain;
-
       try {
-        const res = await fetch('/api/dns/zones/' + currentZoneId + '/records', {
+        const res = await fetch('/api/dns/customer/domain/' + encodeURIComponent(currentDomain) + '/records', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ type, name, content, proxied, ttl: 1 })
         });
         const data = await res.json();
 
-        if (data.success) {
+        if (res.ok && data.success) {
           fb.style.background = 'rgba(0, 229, 153, 0.15)';
           fb.style.color = '#00e599';
           fb.textContent = 'Record successfully published to Cloudflare Anycast!';
@@ -281,14 +499,15 @@
     }
 
     async function deleteRecord(recordId, recordName) {
+      if (!currentDomain) return;
       if (!confirm('Are you sure you want to delete the DNS record for ' + recordName + '?')) return;
 
       try {
-        const res = await fetch('/api/dns/zones/' + currentZoneId + '/records/' + recordId, {
+        const res = await fetch('/api/dns/customer/domain/' + encodeURIComponent(currentDomain) + '/records/' + encodeURIComponent(recordId), {
           method: 'DELETE'
         });
         const data = await res.json();
-        if (data.success) {
+        if (res.ok && data.success) {
           loadDnsRecords();
         } else {
           alert('Failed to delete: ' + (data.error || 'Unknown error'));
@@ -302,4 +521,3 @@
   </script>
 </body>
 </html>
-

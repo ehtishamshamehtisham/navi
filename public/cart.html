@@ -961,7 +961,7 @@
                   style="padding:0.7rem 1.25rem; font-size:0.85rem;">
                   Download Official Invoice (PDF)
                 </a>
-                <a href="/dns-manager" class="btn btn-yellow" style="padding:0.7rem 1.4rem; font-size:0.85rem;">
+                <a href="/dns-manager" id="confDnsLink" class="btn btn-yellow" style="padding:0.7rem 1.4rem; font-size:0.85rem;">
                   Open DNS Manager &rarr;
                 </a>
               </div>
@@ -1548,6 +1548,11 @@
                 invLink.href = data.invoiceUrl || (data.secretToken
                   ? `/api/orders/${data.orderId}/invoice?token=${encodeURIComponent(data.secretToken)}`
                   : `/api/orders/${data.orderId}/invoice`);
+              }
+
+              const dnsLink = document.getElementById("confDnsLink");
+              if (dnsLink && (data.domain || item.domain)) {
+                dnsLink.href = `/dns-manager?domain=${encodeURIComponent(data.domain || item.domain)}`;
               }
 
               // Remove registered domain from cart
