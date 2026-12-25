@@ -525,30 +525,22 @@ router.post('/checkout', optionalCustomerAuth, async (req, res, next) => {
 
     const updatedOrder = await orderStore.getOrderById(order.orderId);
 
-    // Dispatch transactional order confirmation email
-    try {
-      if (targetEmail) {
-        emailService.sendOrderConfirmationEmail({
-          email: targetEmail,
-          fullName: targetFullName || targetEmail,
-        }, updatedOrder);
-      }
-    } catch (e) {
-      console.warn('[Orders] Confirmation email notice:', e.message);
-    }
-
-    // Notify admin (OWNER_EMAIL) of new domain purchase
-    try {
+    // Dispatch transactional order confirmation email & admin alert (awaited for Vercel serverless)
+    await Promise.allSettled([
+      targetEmail
+        ? emailService.sendOrderConfirmationEmail({
+            email: targetEmail,
+            fullName: targetFullName || targetEmail,
+          }, updatedOrder).catch((e) => console.warn('[Orders] Confirmation email notice:', e.message))
+        : Promise.resolve(),
       emailService.sendOwnerActivityAlert({
         event: 'Domain Purchased',
         fullName: targetFullName || targetEmail,
         email: targetEmail,
         phone: registrant && registrant.phone ? registrant.phone : '',
         details: `Domain: ${order.domain} | Order ID: ${order.orderId} | Amount: ₹${totalAmount} | Registrar Ref: ${updatedOrder.registrarRef || 'Confirmed'}`,
-      });
-    } catch (e) {
-      console.warn('[Orders] Admin alert email notice:', e.message);
-    }
+      }).catch((e) => console.warn('[Orders] Admin alert email notice:', e.message)),
+    ]);
     const zoneRecord = await dnsStore.getZoneByDomain(cleanDomain);
     const customerFacing = nsSyncResult
       ? nsSyncResult.customerFacing
