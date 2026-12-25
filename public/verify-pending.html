@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Verify Your Email — WebNavi</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: #03140e;
+      color: #d7e0db;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .auth-nav {
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid #143326;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .auth-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1.5rem;
+    }
+    .auth-card {
+      background: #051912;
+      border: 1px solid #1a382d;
+      border-radius: 14px;
+      padding: 2.5rem;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.6);
+      text-align: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 212, 59, 0.12);
+      border: 1px solid rgba(255, 212, 59, 0.35);
+      color: #ffd43b;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      margin-bottom: 1.25rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .mail-icon {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: rgba(0, 229, 153, 0.12);
+      border: 2px solid #00e599;
+      color: #00e599;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin-bottom: 1.25rem;
+    }
+    h1 {
+      color: #ffffff;
+      margin: 0 0 0.5rem 0;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .description {
+      color: #9ab3a8;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      margin: 0 0 1.5rem 0;
+    }
+    .email-highlight {
+      background: #020c08;
+      border: 1px solid #143326;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      color: #ffd43b;
+      font-weight: 700;
+      font-size: 0.95rem;
+      word-break: break-all;
+      margin-bottom: 1.5rem;
+    }
+    .info-list {
+      text-align: left;
+      background: #020c08;
+      border: 1px solid #143326;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.75rem;
+      font-size: 0.83rem;
+      color: #7b9489;
+      line-height: 1.6;
+    }
+    .info-list li {
+      margin-bottom: 0.35rem;
+    }
+    .info-list li:last-child {
+      margin-bottom: 0;
+    }
+    .btn-resend {
+      width: 100%;
+      padding: 0.85rem;
+      background: #ffd43b;
+      color: #020c08;
+      border: none;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-resend:hover {
+      background: #ffe066;
+    }
+    .btn-resend:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .alert-banner {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-top: 1.25rem;
+      display: none;
+      text-align: left;
+      line-height: 1.45;
+    }
+    .alert-success { background: rgba(0, 229, 153, 0.12); border: 1px solid rgba(0, 229, 153, 0.3); color: #00e599; }
+    .alert-error { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    .footer-links {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+    }
+    .footer-links a {
+      color: #00e599;
+      text-decoration: none;
+    }
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header class="auth-nav">
+    <a href="/" class="brand" style="display:flex; align-items:center; gap:0.6rem; text-decoration:none; color:#fff; font-weight:800; font-size:1.25rem;">
+      <span class="brand-glyph" style="background:#00e599; color:#03140e; width:30px; height:30px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+          <polyline points="4 17 9 7 12 13 15 7 20 17" />
+        </svg>
+      </span>
+      <span>WebNavi</span>
+    </a>
+    <a href="/login" class="btn btn-dark" style="padding:0.45rem 0.9rem; font-size:0.8rem; text-decoration:none; color:#9ab3a8; border:1px solid #1a382d; border-radius:6px;">Sign In</a>
+  </header>
+
+  <main class="auth-container">
+    <div class="auth-card">
+      <div class="badge">Verification Required</div>
+
+      <div class="mail-icon">&#x2709;&#xFE0F;</div>
+      <h1>Check Your Inbox</h1>
+      <p class="description">
+        We have dispatched an email ownership verification link to your registered email address:
+      </p>
+
+      <div id="targetEmailDisplay" class="email-highlight">customer@example.com</div>
+
+      <ul class="info-list">
+        <li>Click the button inside the email to activate your account.</li>
+        <li>The verification link is single-use and remains valid for <strong>24 hours</strong>.</li>
+        <li>Check your Spam or Junk folder if the message does not appear within 2 minutes.</li>
+      </ul>
+
+      <button id="resendBtn" onclick="triggerResend()" class="btn-resend">Resend Verification Email</button>
+
+      <div id="statusAlert" class="alert-banner"></div>
+
+      <div class="footer-links">
+        <a href="/login">&larr; Back to Sign In</a>
+        <a href="/customer/dashboard">Open Dashboard &rarr;</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const emailParam = params.get('email') || '';
+
+    if (emailParam) {
+      document.getElementById('targetEmailDisplay').textContent = emailParam;
+    } else {
+      // Try to read authenticated customer email from /api/customer/me
+      fetch('/api/customer/me')
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.customer && data.customer.email) {
+            document.getElementById('targetEmailDisplay').textContent = data.customer.email;
+          }
+        })
+        .catch(() => {});
+    }
+
+    async function triggerResend() {
+      const email = document.getElementById('targetEmailDisplay').textContent.trim();
+      const alertBox = document.getElementById('statusAlert');
+      const btn = document.getElementById('resendBtn');
+
+      alertBox.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Sending link...';
+
+      try {
+        const res = await fetch('/api/customer/resend-verification', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        alertBox.style.display = 'block';
+
+        if (res.ok && data.success) {
+          alertBox.className = 'alert-banner alert-success';
+          alertBox.textContent = data.message || 'A fresh verification link has been sent to your inbox.';
+        } else {
+          alertBox.className = 'alert-banner alert-error';
+          alertBox.textContent = data.error || 'Failed to resend verification email.';
+        }
+      } catch (err) {
+        alertBox.className = 'alert-banner alert-error';
+        alertBox.textContent = 'Network error. Please try again later.';
+        alertBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Resend Verification Email';
+      }
+    }
+  </script>
+</body>
+</html>
+

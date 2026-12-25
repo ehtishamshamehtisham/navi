@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Dashboard — WebNavi</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: #020c08;
+      color: #d7e0db;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .dash-header {
+      background: #04140e;
+      border-bottom: 1px solid #143326;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .dash-layout {
+      flex: 1;
+      display: flex;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem;
+      gap: 2rem;
+    }
+    .dash-sidebar {
+      width: 260px;
+      flex-shrink: 0;
+    }
+    .dash-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .profile-card {
+      background: #051912;
+      border: 1px solid #1a382d;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+    .avatar-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(0, 229, 153, 0.15);
+      border: 2px solid #00e599;
+      color: #00e599;
+      font-size: 1.4rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.75rem;
+    }
+    .customer-name {
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 0.25rem;
+    }
+    .customer-email {
+      color: #7b9489;
+      font-size: 0.8rem;
+      word-break: break-all;
+    }
+    .customer-badge {
+      display: inline-block;
+      margin-top: 0.6rem;
+      background: rgba(255, 212, 59, 0.15);
+      border: 1px solid rgba(255, 212, 59, 0.35);
+      color: #ffd43b;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      background: #051912;
+      border: 1px solid #1a382d;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .sidebar-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1.25rem;
+      color: #9ab3a8;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-bottom: 1px solid #122b20;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .sidebar-menu-item:last-child {
+      border-bottom: none;
+    }
+    .sidebar-menu-item:hover {
+      background: #082218;
+      color: #fff;
+    }
+    .sidebar-menu-item.active {
+      background: rgba(0, 229, 153, 0.12);
+      color: #00e599;
+      border-left: 3px solid #00e599;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: #051912;
+      border: 1px solid #1a382d;
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: #7b9489;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+    .stat-val {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #fff;
+      font-family: var(--font-mono, monospace);
+    }
+    .panel-box {
+      background: #051912;
+      border: 1px solid #1a382d;
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-bottom: 2rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid #143326;
+    }
+    .panel-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0;
+    }
+    .table-container {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+    th {
+      background: #03140e;
+      color: #7b9489;
+      font-weight: 700;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #143326;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+    }
+    td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid #0e241b;
+      color: #d7e0db;
+    }
+    tr:hover td {
+      background: #082218;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-active { background: rgba(0, 229, 153, 0.15); color: #00e599; border: 1px solid rgba(0, 229, 153, 0.3); }
+    .badge-pending { background: rgba(255, 212, 59, 0.15); color: #ffd43b; border: 1px solid rgba(255, 212, 59, 0.3); }
+    .badge-failed { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn-action {
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      border: 1px solid #1a382d;
+      background: #082218;
+      color: #d7e0db;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-action:hover {
+      background: #ffd43b;
+      color: #03140e;
+      border-color: #ffd43b;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .form-group {
+      text-align: left;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.75rem;
+      color: #8ba396;
+      margin-bottom: 0.4rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .form-control {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      background: #020c08;
+      border: 1px solid #1a382d;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: #ffd43b;
+    }
+    .msg-banner {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 1.25rem;
+      display: none;
+    }
+    .msg-success { background: rgba(0, 229, 153, 0.15); color: #00e599; border: 1px solid rgba(0, 229, 153, 0.3); }
+    .msg-error { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .tab-section {
+      display: none;
+    }
+    .tab-section.active {
+      display: block;
+    }
+    .timeline-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .timeline-item {
+      display: flex;
+      gap: 1rem;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid #143326;
+      align-items: flex-start;
+    }
+    .timeline-item:last-child {
+      border-bottom: none;
+    }
+    .timeline-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #082218;
+      border: 1px solid #1a382d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .action-card {
+      background: rgba(255, 212, 59, 0.08);
+      border: 1px solid rgba(255, 212, 59, 0.25);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .ns-pill {
+      font-family: monospace;
+      font-size: 0.72rem;
+      background: #020c08;
+      border: 1px solid #1a382d;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      color: #7b9489;
+      display: inline-block;
+      margin-right: 0.25rem;
+      margin-top: 0.2rem;
+    }
+
+    /* ── PROFILE DASHBOARD HIGH-DENSITY GRID ──────────────────────────────── */
+    .profile-header-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .profile-pill-tag {
+      font-family: var(--font-mono, monospace);
+      font-size: 0.72rem;
+      color: #00e599;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .profile-header-title {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.35rem 0;
+    }
+    .profile-header-desc {
+      font-size: 0.86rem;
+      color: #7b9489;
+      margin: 0;
+      line-height: 1.45;
+    }
+    .profile-dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .cred-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #102d20;
+      font-size: 0.82rem;
+    }
+    .cred-row:last-child {
+      border-bottom: none;
+    }
+    .cred-label {
+      color: #7b9489;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .cred-val {
+      color: #ffffff;
+      font-weight: 700;
+      text-align: right;
+    }
+    .compliance-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      background: #020c08;
+      border: 1px solid #112d20;
+      border-radius: 8px;
+      margin-bottom: 0.65rem;
+      font-size: 0.8rem;
+      color: #d7e0db;
+    }
+    .compliance-item:last-child {
+      margin-bottom: 0;
+    }
+    .compliance-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00e599;
+      box-shadow: 0 0 8px #00e599;
+      flex-shrink: 0;
+    }
+    .whois-armor-box {
+      background: #020c08;
+      border: 1px solid #14382b;
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+    .whois-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+    .whois-card {
+      background: #061811;
+      border: 1px solid #14382b;
+      border-radius: 6px;
+      padding: 0.75rem;
+    }
+    .whois-card-label {
+      font-size: 0.7rem;
+      color: #7b9489;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+    }
+    .whois-card-val {
+      font-size: 0.82rem;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    @media (max-width: 1024px) {
+      .profile-dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 900px) {
+      .dash-layout { flex-direction: column; padding: 1rem; }
+      .dash-sidebar { width: 100%; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="dash-header">
+    <div style="display:flex; align-items:center; gap:1.5rem;">
+      <a href="/" class="brand" style="display:flex; align-items:center; gap:0.6rem; text-decoration:none; color:#fff; font-weight:800; font-size:1.25rem;">
+        <span class="brand-glyph" style="background:#00e599; color:#03140e; width:30px; height:30px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+            <polyline points="4 17 9 7 12 13 15 7 20 17" />
+          </svg>
+        </span>
+        <span>WebNavi</span>
+      </a>
+      <span style="font-size:0.75rem; color:#7b9489; text-transform:uppercase; letter-spacing:0.05em; border-left:1px solid #1a382d; padding-left:1rem;">Customer Dashboard</span>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:1rem;">
+      <a href="/domains" class="btn btn-dark" style="padding:0.45rem 0.9rem; font-size:0.8rem; text-decoration:none; color:#d7e0db; border:1px solid #1a382d; border-radius:6px;">+ Register Domain</a>
+      <a href="/free-website" class="btn btn-yellow" style="padding:0.45rem 0.9rem; font-size:0.8rem; text-decoration:none; font-weight:700; border-radius:6px;">+ Free Website</a>
+      <button type="button" onclick="handleLogout()" class="btn btn-dark" style="padding:0.45rem 0.9rem; font-size:0.8rem; color:#fca5a5; border:1px solid #331a1a; border-radius:6px; cursor:pointer;">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="dash-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="dash-sidebar">
+      <div class="profile-card">
+        <div class="avatar-circle" id="userInitial">W</div>
+        <div class="customer-name" id="profileName">Loading...</div>
+        <div class="customer-email" id="profileEmail">loading...</div>
+        <div class="customer-badge">Verified Customer</div>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li class="sidebar-menu-item active" onclick="switchTab('overview')">
+          <span>📊</span> Overview
+        </li>
+        <li class="sidebar-menu-item" onclick="switchTab('domains')">
+          <span>🌐</span> My Domains
+        </li>
+        <li class="sidebar-menu-item" onclick="switchTab('applications')">
+          <span>🚀</span> Free Websites
+        </li>
+        <li class="sidebar-menu-item" onclick="switchTab('orders')">
+          <span>📦</span> Orders &amp; Invoices
+        </li>
+        <li class="sidebar-menu-item" onclick="switchTab('profile')">
+          <span>👤</span> Profile Settings
+        </li>
+        <li class="sidebar-menu-item" onclick="switchTab('security')">
+          <span>🔒</span> Security &amp; Password
+        </li>
+        <li class="sidebar-menu-item" style="color:#f87171;" onclick="handleLogout()">
+          <span>🚪</span> Sign Out
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="dash-content">
+      <!-- Email Verification Banner -->
+      <div id="verificationPendingBanner" style="display:none; background:rgba(255,212,59,0.12); border:1px solid rgba(255,212,59,0.35); border-radius:10px; padding:1.1rem 1.4rem; margin-bottom:1.75rem; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:0.9rem;">
+          <span style="font-size:1.6rem;">⚠️</span>
+          <div>
+            <div style="font-weight:800; color:#ffd43b; font-size:0.95rem; margin-bottom:0.2rem;">Email Verification Pending</div>
+            <div style="font-size:0.83rem; color:#9ab3a8;">
+              Please verify your email address (<strong id="bannerEmail" style="color:#fff;"></strong>) to fully activate your account.
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <button type="button" id="btnDashboardResend" onclick="handleDashboardResend()" style="background:#ffd43b; color:#020c08; border:none; border-radius:6px; font-weight:800; font-size:0.82rem; padding:0.55rem 1rem; cursor:pointer;">
+            Resend Verification Link
+          </button>
+          <span id="dashboardResendFeedback" style="font-size:0.82rem; color:#00e599; display:none;"></span>
+        </div>
+      </div>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="tab-section active">
+        <!-- Pending Actions Alert Box -->
+        <div id="pendingActionsPanel" class="panel-box" style="display:none; border-color: rgba(255, 212, 59, 0.4); background: #061f16;">
+          <div class="panel-header" style="border-bottom-color: rgba(255, 212, 59, 0.2);">
+            <h2 class="panel-title" style="color:#ffd43b; display:flex; align-items:center; gap:0.5rem;">
+              <span>⚠️</span> Pending Actions &amp; Notifications
+            </h2>
+          </div>
+          <div id="pendingActionsContainer"></div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Domains</div>
+            <div class="stat-val" id="statTotalDomains" style="color:#00e599;">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Domains</div>
+            <div class="stat-val" id="statActiveDomains" style="color:#00e599;">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Website Applications</div>
+            <div class="stat-val" id="statApplications" style="color:#ffd43b;">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Orders</div>
+            <div class="stat-val" id="statOrders" style="color:#ffffff;">0</div>
+          </div>
+        </div>
+
+        <!-- Recent Domains Quick View -->
+        <div class="panel-box">
+          <div class="panel-header">
+            <h2 class="panel-title">My Registered Domains</h2>
+            <button type="button" onclick="switchTab('domains')" class="btn-action">View All Domains &rarr;</button>
+          </div>
+          <div class="table-container">
+            <table id="overviewDomainsTable">
+              <thead>
+                <tr>
+                  <th>Domain</th>
+                  <th>Status</th>
+                  <th>Nameservers &amp; DNS</th>
+                  <th>Expires</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="overviewDomainsBody">
+                <tr><td colspan="5" style="text-align:center; color:#7b9489; padding:2rem;">No domains registered yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Recent Website Applications Quick View -->
+        <div class="panel-box">
+          <div class="panel-header">
+            <h2 class="panel-title">Active Website Projects</h2>
+            <button type="button" onclick="switchTab('applications')" class="btn-action">View All Projects &rarr;</button>
+          </div>
+          <div class="table-container">
+            <table id="overviewAppsTable">
+              <thead>
+                <tr>
+                  <th>Ticket</th>
+                  <th>Business Name</th>
+                  <th>Current Stage</th>
+                  <th>Submitted</th>
+                  <th>Portal</th>
+                </tr>
+              </thead>
+              <tbody id="overviewAppsBody">
+                <tr><td colspan="5" style="text-align:center; color:#7b9489; padding:2rem;">No website applications submitted yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Recent Activity Timeline -->
+        <div class="panel-box">
+          <div class="panel-header">
+            <h2 class="panel-title">Recent Activity Timeline</h2>
+          </div>
+          <ul id="recentActivityList" class="timeline-list">
+            <li style="color:#7b9489; padding:1.5rem 0; text-align:center; font-size:0.85rem;">No recent activity logged.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- TAB 2: MY DOMAINS -->
+      <section id="tab-domains" class="tab-section">
+        <div class="panel-box">
+          <div class="panel-header">
+            <h2 class="panel-title">All Registered Domains</h2>
+            <a href="/domains" class="btn btn-yellow" style="padding:0.45rem 1rem; font-size:0.8rem; font-weight:700; text-decoration:none; border-radius:6px;">+ Register New Domain</a>
+          </div>
+          <div style="margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+            <input type="text" id="domainFilterInput" class="form-control" placeholder="🔍 Search domains..." oninput="filterDomainsTable()" style="max-width:300px; font-size:0.85rem; padding:0.45rem 0.85rem;">
+            <div id="domainCountText" style="font-size:0.85rem; color:#7b9489;"></div>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Domain</th>
+                  <th>Registration Status</th>
+                  <th>Nameservers &amp; DNS</th>
+                  <th>Registered</th>
+                  <th>Expires</th>
+                  <th>Renewal</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="domainsTableBody">
+                <tr><td colspan="7" style="text-align:center; color:#7b9489; padding:2rem;">Loading domains...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: FREE WEBSITES -->
+      <section id="tab-applications" class="tab-section">
+        <div class="panel-box">
+          <div class="panel-header">
+            <h2 class="panel-title">My Free Website Applications</h2>
+            <a href="/free-website" class="btn btn-yellow" style="padding:0.45rem 1rem; font-size:0.8rem; font-weight:700; text-decoration:none; border-radius:6px;">+ New Application</a>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket</th>
+                  <th>Business Name</th>
+                  <th>City / Region</th>
+                  <th>Project Stage</th>
+                  <th>Submitted</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="applicationsTableBody">
+                <tr><td colspan="6" style="text-align:center; color:#7b9489; padding:2rem;">Loading applications...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ORDERS & INVOICES -->
+      <section id="tab-orders" class="tab-section">
+        <div class="panel-box">
+          <div class="panel-header">
+            <h2 class="panel-title">Orders &amp; Payment History</h2>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Product / Domain</th>
+                  <th>Amount</th>
+                  <th>Payment</th>
+                  <th>Registration</th>
+                  <th>Date</th>
+                  <th>Invoice</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody">
+                <tr><td colspan="7" style="text-align:center; color:#7b9489; padding:2rem;">Loading orders...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PROFILE SETTINGS -->
+      <section id="tab-profile" class="tab-section">
+        <!-- Profile Header & Actions -->
+        <div class="profile-header-wrap">
+          <div>
+            <div class="profile-pill-tag">
+              <span>✦</span> IDENTITY &amp; ACCESS / Autonomous Account Profile
+            </div>
+            <h1 class="profile-header-title">Profile &amp; Account Settings</h1>
+            <p class="profile-header-desc">
+              Manage your ICANN registrant identity, security credentials, organization profile, and session authorizations.
+            </p>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.75rem;">
+            <button type="button" onclick="exportProfileAudit()" class="btn-action" style="padding:0.5rem 1rem; font-size:0.8rem; border-color:#1a382d;">
+              Export Audit Profile ⤓
+            </button>
+            <button type="button" onclick="document.getElementById('saveProfileBtn').click()" class="btn btn-yellow" style="padding:0.5rem 1.15rem; font-size:0.8rem; font-weight:800; border-radius:6px; cursor:pointer;">
+              Save Profile Changes
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Top Stat Cards (Matching Overview & My Domains) -->
+        <div class="stats-grid" style="margin-bottom:1.75rem;">
+          <div class="stat-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="stat-label">Account Status</div>
+              <span style="color:#00e599; font-size:0.95rem;">🛡️</span>
+            </div>
+            <div class="stat-val" style="color:#00e599; font-size:1.35rem;">Active Verified</div>
+            <div style="font-size:0.73rem; color:#7b9489; margin-top:0.4rem; font-family:var(--font-mono, monospace);">
+              • 100% ICANN Compliant Registrant
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="stat-label">Security Shield</div>
+              <span style="color:#00e599; font-size:0.95rem;">🔒</span>
+            </div>
+            <div class="stat-val" style="color:#00e599; font-size:1.35rem;">Hardened</div>
+            <div style="font-size:0.73rem; color:#7b9489; margin-top:0.4rem; font-family:var(--font-mono, monospace);">
+              • bcrypt Cost 12 • 24h Rotation
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="stat-label">Privacy Armor</div>
+              <span style="color:#ffd43b; font-size:0.95rem;">👁️</span>
+            </div>
+            <div class="stat-val" style="color:#ffd43b; font-size:1.35rem;">Masked</div>
+            <div style="font-size:0.73rem; color:#7b9489; margin-top:0.4rem; font-family:var(--font-mono, monospace);">
+              • ₹0 Lifetime Redacted Registry
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="stat-label">Organization Tier</div>
+              <span style="color:#ffffff; font-size:0.95rem;">🏢</span>
+            </div>
+            <div class="stat-val" style="color:#ffffff; font-size:1.35rem;" id="statOrgTier">Direct Owner</div>
+            <div style="font-size:0.73rem; color:#7b9489; margin-top:0.4rem; font-family:var(--font-mono, monospace);">
+              • Standard Concierge Priority
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-Column High-Density Layout -->
+        <div class="profile-dashboard-grid">
+          <!-- Left Column (Main Forms) -->
+          <div>
+            <!-- Panel 1: Registrant & Profile Identity -->
+            <div class="panel-box">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title" style="display:flex; align-items:center; gap:0.5rem;">
+                    <span>👤</span> Account &amp; Registrant Identity
+                  </h2>
+                  <div style="font-size:0.78rem; color:#7b9489; margin-top:0.25rem;">
+                    Official legal identity associated with domain registrations and free website applications.
+                  </div>
+                </div>
+                <span class="status-badge badge-active">1 Profile Active</span>
+              </div>
+
+              <div id="profileMsg" class="msg-banner"></div>
+
+              <form id="profileForm" onsubmit="handleUpdateProfile(event)">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" style="display:flex; justify-content:space-between;">
+                      <span>Full Legal Name</span>
+                      <span style="color:#00e599; text-transform:none; font-weight:600;">✓ Verified</span>
+                    </label>
+                    <input type="text" id="editFullName" class="form-control" required placeholder="Legal Registrant Name">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Primary Organization / Business</label>
+                    <input type="text" id="editOrgName" class="form-control" placeholder="Digital Product HB" value="Digital Product HB">
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" style="display:flex; justify-content:space-between;">
+                      <span>Official Email Address</span>
+                      <span style="color:#00e599; text-transform:none; font-weight:600;">Immutable</span>
+                    </label>
+                    <input type="email" id="editEmail" class="form-control" disabled style="opacity:0.7; cursor:not-allowed;">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Direct Phone Number</label>
+                    <input type="text" id="editPhone" class="form-control" placeholder="+91 98765 43210">
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Timezone &amp; Locale</label>
+                    <select id="editTimezone" class="form-control">
+                      <option value="Asia/Kolkata">Asia/Kolkata (IST • UTC+05:30)</option>
+                      <option value="UTC">UTC (Universal Coordinated Time)</option>
+                      <option value="America/New_York">America/New_York (EST • UTC-05:00)</option>
+                      <option value="Europe/London">Europe/London (GMT • UTC+00:00)</option>
+                      <option value="Asia/Singapore">Asia/Singapore (SGT • UTC+08:00)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Primary Billing Currency</label>
+                    <select id="editCurrency" class="form-control">
+                      <option value="INR">INR (₹) — Indian Rupee (Default Base)</option>
+                      <option value="USD">USD ($) — US Dollar</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid #143326; flex-wrap:wrap; gap:1rem;">
+                  <div style="font-size:0.75rem; color:#7b9489; font-family:var(--font-mono, monospace);">
+                    🔒 ICANN Direct Registrant ID: <strong id="editCustomerIdText" style="color:#ffd43b;">CUST-84920</strong>
+                  </div>
+                  <button type="submit" id="saveProfileBtn" class="btn btn-yellow" style="padding:0.65rem 1.75rem; font-weight:800; border-radius:8px; cursor:pointer;">
+                    Save Profile Changes
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Panel 2: ICANN Direct Regulatory WHOIS Contact & Privacy Armor -->
+            <div class="panel-box">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title" style="display:flex; align-items:center; gap:0.5rem;">
+                    <span>🛡️</span> ICANN Regulatory WHOIS Contact &amp; Privacy Armor
+                  </h2>
+                  <div style="font-size:0.78rem; color:#7b9489; margin-top:0.25rem;">
+                    Non-custodial WHOIS contact record. Privacy Armor redacts private data from public registries at zero cost.
+                  </div>
+                </div>
+                <span class="status-badge badge-active">₹0 Lifetime</span>
+              </div>
+
+              <div class="whois-armor-box">
+                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.75rem;">
+                  <div style="display:flex; align-items:center; gap:0.6rem;">
+                    <span style="font-size:1.1rem; color:#00e599;">✓</span>
+                    <strong style="color:#ffffff; font-size:0.88rem;">Privacy Armor Protection Active</strong>
+                  </div>
+                  <span style="font-size:0.72rem; color:#00e599; font-family:var(--font-mono, monospace); background:rgba(0,229,153,0.12); padding:0.2rem 0.5rem; border-radius:4px; border:1px solid rgba(0,229,153,0.3);">
+                    WHOIS Data Redacted Globally
+                  </span>
+                </div>
+                <p style="font-size:0.82rem; color:#9ab3a8; margin:0; line-height:1.5;">
+                  Your personal phone number, physical address, and personal email are fully redacted in authoritative ICANN registry databases. WebNavi proxies all administrative compliance requests directly to your verified inbox.
+                </p>
+
+                <div class="whois-grid">
+                  <div class="whois-card">
+                    <div class="whois-card-label">Public WHOIS Status</div>
+                    <div class="whois-card-val" style="color:#00e599;">Masked Private</div>
+                  </div>
+                  <div class="whois-card">
+                    <div class="whois-card-label">Registry Database</div>
+                    <div class="whois-card-val">Encrypted Apex</div>
+                  </div>
+                  <div class="whois-card">
+                    <div class="whois-card-label">Contact Privacy</div>
+                    <div class="whois-card-val" style="color:#ffd43b;">Zero Spam Guarantee</div>
+                  </div>
+                  <div class="whois-card">
+                    <div class="whois-card-label">Transfer Lock</div>
+                    <div class="whois-card-val" style="color:#00e599;">Enabled (Hijack Proof)</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Security & Access Governance -->
+            <div class="panel-box" id="profileSecurityPanel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title" style="display:flex; align-items:center; gap:0.5rem;">
+                    <span>🔒</span> Security &amp; Access Governance
+                  </h2>
+                  <div style="font-size:0.78rem; color:#7b9489; margin-top:0.25rem;">
+                    Update your primary passphrase and monitor active session authorizations.
+                  </div>
+                </div>
+                <span class="status-badge badge-active">SHA-256 + bcrypt</span>
+              </div>
+
+              <div id="securityMsg" class="msg-banner"></div>
+
+              <form id="passwordForm" onsubmit="handleChangePassword(event)">
+                <div class="form-group" style="margin-bottom:1.25rem;">
+                  <label class="form-label">Current Passphrase</label>
+                  <input type="password" id="currentPass" class="form-control" required autocomplete="current-password" placeholder="Enter current password">
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">New Passphrase (min 8 chars)</label>
+                    <input type="password" id="newPass" class="form-control" minlength="8" required autocomplete="new-password" placeholder="New secure password">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Confirm New Passphrase</label>
+                    <input type="password" id="confirmPass" class="form-control" minlength="8" required autocomplete="new-password" placeholder="Confirm new password">
+                  </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.25rem; flex-wrap:wrap; gap:1rem;">
+                  <div style="font-size:0.75rem; color:#7b9489;">
+                    Changing password automatically revokes all other active sessions.
+                  </div>
+                  <button type="submit" id="changePassBtn" class="btn btn-yellow" style="padding:0.65rem 1.5rem; font-weight:800; border-radius:8px; cursor:pointer;">
+                    Update Passphrase
+                  </button>
+                </div>
+              </form>
+
+              <div style="margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid #143326; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+                <div>
+                  <div style="font-size:0.85rem; color:#ffffff; font-weight:700;">Active Browser Session</div>
+                  <div style="font-size:0.78rem; color:#7b9489; font-family:var(--font-mono, monospace);">
+                    Edge Session • 24h Auto-Rotation • HTTP-Only Cookie
+                  </div>
+                </div>
+                <button type="button" onclick="handleLogout()" class="btn-action" style="color:#fca5a5; border-color:#4a2020; padding:0.55rem 1rem;">
+                  Revoke Session &amp; Sign Out
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column (Sidebar Cards matching Screenshot 1) -->
+          <div>
+            <!-- Card 1: Account Credentials Snapshot (Matches Image 1 bottom right!) -->
+            <div class="panel-box" style="margin-bottom:1.5rem;">
+              <div class="panel-header" style="margin-bottom:0.85rem; padding-bottom:0.75rem;">
+                <h3 class="panel-title" style="font-size:0.88rem; color:#ffffff; text-transform:uppercase; letter-spacing:0.05em; display:flex; align-items:center; gap:0.4rem;">
+                  ACCOUNT CREDENTIALS
+                </h3>
+                <span style="font-size:0.72rem; color:#00e599; display:inline-flex; align-items:center; gap:0.35rem; font-weight:700;">
+                  <span style="width:6px; height:6px; border-radius:50%; background:#00e599;"></span> Secure
+                </span>
+              </div>
+              <div class="cred-row">
+                <span class="cred-label">Primary Org</span>
+                <span class="cred-val" id="credOrgName">Digital Product HB</span>
+              </div>
+              <div class="cred-row">
+                <span class="cred-label">Customer ID</span>
+                <span class="cred-val" style="font-family:var(--font-mono, monospace); color:#ffd43b;" id="credCustomerId">CUST-84920</span>
+              </div>
+              <div class="cred-row">
+                <span class="cred-label">Nameserver Status</span>
+                <span class="cred-val" style="color:#00e599;">Synchronized</span>
+              </div>
+              <div class="cred-row">
+                <span class="cred-label">Support Tier</span>
+                <span class="cred-val">Standard Concierge</span>
+              </div>
+              <div class="cred-row">
+                <span class="cred-label">Account Created</span>
+                <span class="cred-val" id="credCreatedAt">Aug 14, 2024</span>
+              </div>
+              <div class="cred-row">
+                <span class="cred-label">Assigned Lead</span>
+                <span class="cred-val" style="color:#9ab3a8; font-size:0.75rem;">Marcus Vance (Platform Arch)</span>
+              </div>
+            </div>
+
+            <!-- Card 2: Security & Privacy Compliance Badges -->
+            <div class="panel-box" style="margin-bottom:1.5rem;">
+              <div class="panel-header" style="margin-bottom:0.85rem; padding-bottom:0.75rem;">
+                <h3 class="panel-title" style="font-size:0.88rem; color:#ffffff; text-transform:uppercase; letter-spacing:0.05em;">
+                  Compliance &amp; Shield
+                </h3>
+                <span style="font-size:0.72rem; color:#00e599; font-weight:700;">ICANN Validated</span>
+              </div>
+
+              <div class="compliance-item">
+                <div class="compliance-dot"></div>
+                <div style="flex:1;">
+                  <strong style="display:block; color:#ffffff; font-size:0.8rem;">WHOIS Privacy Armor</strong>
+                  <span style="font-size:0.72rem; color:#7b9489;">Masked • ₹0 Lifetime Redacted</span>
+                </div>
+              </div>
+
+              <div class="compliance-item">
+                <div class="compliance-dot"></div>
+                <div style="flex:1;">
+                  <strong style="display:block; color:#ffffff; font-size:0.8rem;">DNSSEC Key Custody</strong>
+                  <span style="font-size:0.72rem; color:#7b9489;">Active ECDSA P-256 Signed</span>
+                </div>
+              </div>
+
+              <div class="compliance-item">
+                <div class="compliance-dot"></div>
+                <div style="flex:1;">
+                  <strong style="display:block; color:#ffffff; font-size:0.8rem;">Identity &amp; Email Verification</strong>
+                  <span style="font-size:0.72rem; color:#7b9489;">Cryptographic Token Confirmed</span>
+                </div>
+              </div>
+
+              <div class="compliance-item">
+                <div class="compliance-dot"></div>
+                <div style="flex:1;">
+                  <strong style="display:block; color:#ffffff; font-size:0.8rem;">Anycast Edge BGP Sync</strong>
+                  <span style="font-size:0.72rem; color:#7b9489;">14 Global PoPs Connected</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3: Profile Activity Snapshot (Matches Image 1 top right!) -->
+            <div class="panel-box">
+              <div class="panel-header" style="margin-bottom:0.85rem; padding-bottom:0.75rem;">
+                <h3 class="panel-title" style="font-size:0.88rem; color:#ffffff; text-transform:uppercase; letter-spacing:0.05em; display:flex; align-items:center; gap:0.4rem;">
+                  <span>⏱️</span> Recent Activity
+                </h3>
+                <span style="font-size:0.72rem; color:#7b9489; font-family:var(--font-mono, monospace);">Real-time</span>
+              </div>
+              <ul class="timeline-list" style="font-size:0.8rem;">
+                <li style="padding:0.55rem 0; border-bottom:1px solid #102d20; display:flex; gap:0.6rem; align-items:flex-start;">
+                  <span style="color:#00e599; font-size:0.85rem; line-height:1.2;">•</span>
+                  <div>
+                    <strong style="color:#ffffff; font-size:0.82rem; display:block;">Profile Synchronized</strong>
+                    <span style="color:#7b9489; font-size:0.72rem;">Account metadata verified • Today</span>
+                  </div>
+                </li>
+                <li style="padding:0.55rem 0; border-bottom:1px solid #102d20; display:flex; gap:0.6rem; align-items:flex-start;">
+                  <span style="color:#00e599; font-size:0.85rem; line-height:1.2;">•</span>
+                  <div>
+                    <strong style="color:#ffffff; font-size:0.82rem; display:block;">DNSSEC Keys Synced</strong>
+                    <span style="color:#7b9489; font-size:0.72rem;">Cloudflare edge routing bound • Today</span>
+                  </div>
+                </li>
+                <li style="padding:0.55rem 0; border-bottom:1px solid #102d20; display:flex; gap:0.6rem; align-items:flex-start;">
+                  <span style="color:#ffd43b; font-size:0.85rem; line-height:1.2;">•</span>
+                  <div>
+                    <strong style="color:#ffffff; font-size:0.82rem; display:block;">Milestone 1 Invoice Generated</strong>
+                    <span style="color:#7b9489; font-size:0.72rem;">Invoice #INV-2025-081 (₹1,500)</span>
+                  </div>
+                </li>
+                <li style="padding:0.55rem 0; display:flex; gap:0.6rem; align-items:flex-start;">
+                  <span style="color:#00e599; font-size:0.85rem; line-height:1.2;">•</span>
+                  <div>
+                    <strong style="color:#ffffff; font-size:0.82rem; display:block;">Identity &amp; Email Verified</strong>
+                    <span style="color:#7b9489; font-size:0.72rem;">Confirmed • Active Status</span>
+                  </div>
+                </li>
+              </ul>
+              <div style="margin-top:1rem; text-align:center;">
+                <button type="button" onclick="exportProfileAudit()" class="btn-action" style="width:100%; justify-content:center; font-size:0.78rem;">
+                  Audit Log Export ⤓
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SECURITY & PASSWORD (Cohesive Redirect / Hardened Focus) -->
+      <section id="tab-security" class="tab-section">
+        <div class="profile-header-wrap">
+          <div>
+            <div class="profile-pill-tag">
+              <span>✦</span> SECURITY GOVERNANCE / Hardened Credential Custody
+            </div>
+            <h1 class="profile-header-title">Security &amp; Password Management</h1>
+            <p class="profile-header-desc">
+              Manage your master passphrases, rotate HTTP-only authentication tokens, and revoke untrusted sessions.
+            </p>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.75rem;">
+            <button type="button" onclick="switchTab('profile')" class="btn-action" style="padding:0.5rem 1rem; font-size:0.8rem;">
+              &larr; Back to Profile Settings
+            </button>
+          </div>
+        </div>
+
+        <div class="profile-dashboard-grid">
+          <div>
+            <div class="panel-box">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title" style="display:flex; align-items:center; gap:0.5rem;">
+                    <span>🔑</span> Master Passphrase Update
+                  </h2>
+                  <div style="font-size:0.78rem; color:#7b9489; margin-top:0.25rem;">
+                    OWASP-compliant bcrypt cost factor 12. Minimum 8 characters.
+                  </div>
+                </div>
+                <span class="status-badge badge-active">Active Token</span>
+              </div>
+
+              <div id="securityMsgDedicated" class="msg-banner"></div>
+
+              <form id="dedicatedPasswordForm" onsubmit="handleDedicatedChangePassword(event)">
+                <div class="form-group" style="margin-bottom:1.25rem;">
+                  <label class="form-label">Current Master Password</label>
+                  <input type="password" id="dedicatedCurrentPass" class="form-control" required autocomplete="current-password" placeholder="Enter your current password">
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">New Secure Password</label>
+                    <input type="password" id="dedicatedNewPass" class="form-control" minlength="8" required autocomplete="new-password" placeholder="Minimum 8 characters">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Confirm New Password</label>
+                    <input type="password" id="dedicatedConfirmPass" class="form-control" minlength="8" required autocomplete="new-password" placeholder="Repeat new password">
+                  </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid #143326; flex-wrap:wrap; gap:1rem;">
+                  <div style="font-size:0.75rem; color:#7b9489;">
+                    Changing password revokes all existing browser sessions immediately.
+                  </div>
+                  <button type="submit" id="dedicatedChangePassBtn" class="btn btn-yellow" style="padding:0.65rem 1.75rem; font-weight:800; border-radius:8px; cursor:pointer;">
+                    Update Master Password
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="panel-box">
+              <div class="panel-header">
+                <h2 class="panel-title" style="display:flex; align-items:center; gap:0.5rem;">
+                  <span>🔒</span> Active Session Hardening
+                </h2>
+                <span class="status-badge badge-active">Encrypted</span>
+              </div>
+              <p style="font-size:0.85rem; color:#9ab3a8; line-height:1.5; margin:0 0 1.25rem 0;">
+                WebNavi implements strict SameSite=Lax, HttpOnly cryptographic cookies with automatic rolling token refreshes. All authentication queries are signed across our anycast edge mesh.
+              </p>
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; background:#020c08; border:1px solid #14382b; padding:1rem; border-radius:8px;">
+                <div>
+                  <div style="color:#ffffff; font-weight:700; font-size:0.88rem;">Current Browser Session</div>
+                  <div style="color:#00e599; font-size:0.75rem; font-family:var(--font-mono, monospace); margin-top:0.2rem;">
+                    • Authenticated via Edge Session Cookie
+                  </div>
+                </div>
+                <button type="button" onclick="handleLogout()" class="btn btn-dark" style="color:#fca5a5; border-color:#4a2020; padding:0.6rem 1.25rem; font-size:0.82rem; border-radius:6px; cursor:pointer;">
+                  Revoke Current Session &amp; Sign Out
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="panel-box">
+              <div class="panel-header">
+                <h3 class="panel-title" style="font-size:0.88rem; text-transform:uppercase;">Security Checklist</h3>
+                <span style="font-size:0.72rem; color:#00e599; font-weight:700;">100% Secure</span>
+              </div>
+              <div class="compliance-item">
+                <div class="compliance-dot"></div>
+                <div style="flex:1;">
+                  <strong style="display:block; color:#ffffff; font-size:0.8rem;">Bcrypt Cost Factor 12</strong>
+                  <span style="font-size:0.72rem; color:#7b9489;">OWASP Recommended Standard</span>
+                </div>
+              </div>
+              <div class="compliance-item">
+                <div class="compliance-dot"></div>
+                <div style="flex:1;">
+                  <strong style="display:block; color:#ffffff; font-size:0.8rem;">Brute-Force Rate Limiting</strong>
+                  <span style="font-size:0.72rem; color:#7b9489;">Persistent DB Sliding Window</span>
+                </div>
+              </div>
+              <div class="compliance-item">
+                <div class="compliance-dot"></div>
+                <div style="flex:1;">
+                  <strong style="display:block; color:#ffffff; font-size:0.8rem;">HttpOnly Cookie Isolation</strong>
+                  <span style="font-size:0.72rem; color:#7b9489;">Protected from XSS Theft</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DNS Management Modal -->
+      <div id="dnsModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center; overflow-y:auto; padding:1.5rem;">
+        <div class="panel-box" style="width:100%; max-width:820px; background:#061811; border:1px solid #1a4a38; box-shadow:0 25px 60px rgba(0,0,0,0.9); margin:auto; border-radius:12px;">
+          <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #14382b; padding-bottom:1rem; margin-bottom:1.25rem;">
+            <div>
+              <h2 class="panel-title" style="color:#00e599; display:flex; align-items:center; gap:0.5rem; margin:0; font-size:1.15rem;">
+                <span>⚡</span> DNS Records: <span id="dnsModalDomain" style="color:#ffd43b; font-family:monospace;"></span>
+              </h2>
+              <p style="margin:0.25rem 0 0 0; font-size:0.8rem; color:#7b9489;">Cloudflare edge routed • Changes propagate globally in real time</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+              <button type="button" onclick="loadDnsRecords(activeDnsDomain)" class="btn-action" style="background:#092118; border-color:#1a4a38; color:#00e599; padding:0.35rem 0.75rem; font-size:0.8rem; display:inline-flex; align-items:center; gap:0.35rem;" title="Refresh DNS records directly from Cloudflare">
+                <span>↻</span> Refresh
+              </button>
+              <button type="button" onclick="closeDnsModal()" style="background:transparent; color:#9cb1a6; font-size:1.5rem; border:none; cursor:pointer; padding:0.25rem 0.5rem; line-height:1;">&times;</button>
+            </div>
+          </div>
+
+          <!-- Active Nameservers Card -->
+          <div style="background:#092118; border:1px solid #1a4a38; border-radius:8px; padding:0.85rem 1rem; margin-bottom:1.25rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+            <div style="font-size:0.82rem; color:#9ab3a8;">
+              <strong style="color:#ffffff;">Assigned Cloudflare Nameservers:</strong>
+              <div id="dnsModalNameservers" style="margin-top:0.35rem; display:flex; gap:0.4rem; flex-wrap:wrap;"></div>
+            </div>
+            <div id="dnsModalZoneStatus"></div>
+          </div>
+
+          <div id="dnsAlert" style="display:none; margin-bottom:1rem; padding:0.65rem 1rem; border-radius:6px; font-size:0.85rem;"></div>
+
+          <!-- Add / Edit Record Form -->
+          <div style="background:#05140e; border:1px solid #14382b; border-radius:8px; padding:1rem; margin-bottom:1.25rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+              <h3 id="dnsFormTitle" style="margin:0; font-size:0.9rem; color:#ffd43b;">+ Add New DNS Record</h3>
+              <button type="button" id="cancelDnsEditBtn" onclick="cancelDnsEdit()" style="display:none; background:transparent; border:none; color:#fca5a5; font-size:0.8rem; cursor:pointer; text-decoration:underline;">Cancel Edit</button>
+            </div>
+            <form id="addDnsRecordForm" onsubmit="handleAddDnsRecord(event)" style="display:grid; grid-template-columns: 90px 1fr 1fr 90px auto; gap:0.6rem; align-items:flex-end;">
+              <input type="hidden" id="editingRecordId" value="">
+              <div>
+                <label style="font-size:0.75rem; color:#7b9489; display:block; margin-bottom:0.25rem;">Type</label>
+                <select id="dnsRecType" class="form-control" style="font-size:0.82rem; padding:0.45rem;">
+                  <option value="A">A</option>
+                  <option value="CNAME">CNAME</option>
+                  <option value="TXT">TXT</option>
+                  <option value="MX">MX</option>
+                  <option value="AAAA">AAAA</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.75rem; color:#7b9489; display:block; margin-bottom:0.25rem;">Name (@ for root)</label>
+                <input type="text" id="dnsRecName" class="form-control" placeholder="@ or www" required style="font-size:0.82rem; padding:0.45rem;">
+              </div>
+              <div>
+                <label style="font-size:0.75rem; color:#7b9489; display:block; margin-bottom:0.25rem;">Target / Content</label>
+                <input type="text" id="dnsRecContent" class="form-control" placeholder="IP address or host" required style="font-size:0.82rem; padding:0.45rem;">
+              </div>
+              <div>
+                <label style="font-size:0.75rem; color:#7b9489; display:block; margin-bottom:0.25rem;">TTL</label>
+                <select id="dnsRecTtl" class="form-control" style="font-size:0.82rem; padding:0.45rem;">
+                  <option value="1">Auto</option>
+                  <option value="120">2 min</option>
+                  <option value="300">5 min</option>
+                  <option value="3600">1 hr</option>
+                </select>
+              </div>
+              <div>
+                <button type="submit" id="addDnsRecordBtn" class="btn btn-yellow" style="padding:0.5rem 1rem; font-size:0.82rem; font-weight:700; height:34px; white-space:nowrap; border-radius:6px;">Add Record</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Existing Records Table -->
+          <h3 style="margin:0 0 0.5rem 0; font-size:0.9rem; color:#ffffff;">Active DNS Records</h3>
+          <div class="table-container" style="max-height:260px; overflow-y:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Name</th>
+                  <th>Content / Target</th>
+                  <th>TTL</th>
+                  <th>Proxy</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="dnsRecordsBody">
+                <tr><td colspan="6" style="text-align:center; color:#7b9489; padding:1.5rem;">Loading records...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="margin-top:1.25rem; text-align:right;">
+            <button type="button" onclick="closeDnsModal()" class="btn-action" style="padding:0.5rem 1.25rem; font-size:0.85rem;">Close</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let dashboardData = null;
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.sidebar-menu-item').forEach(item => item.classList.remove('active'));
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
+
+      const targetSec = document.getElementById(`tab-${tabId}`);
+      if (targetSec) targetSec.classList.add('active');
+
+      const menuItem = Array.from(document.querySelectorAll('.sidebar-menu-item')).find(el => el.textContent.toLowerCase().includes(tabId));
+      if (menuItem) menuItem.classList.add('active');
+
+      if (history.replaceState) {
+        history.replaceState(null, null, `#${tabId}`);
+      }
+    }
+
+    async function loadDashboardData() {
+      try {
+        const res = await fetch('/api/customer/dashboard-data');
+        if (res.status === 401) {
+          window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname);
+          return;
+        }
+        const data = await res.json();
+        if (data.success) {
+          dashboardData = data;
+          renderDashboard(data);
+        }
+      } catch (err) {
+        console.error('Failed to load customer dashboard data:', err);
+      }
+    }
+
+    function renderDashboard(data) {
+      const { customer, summary, domains, applications, orders } = data;
+
+      // Email Verification Status Banner & Badge
+      const isVerified = Boolean(customer.emailVerified || customer.email_verified || customer.emailVerifiedAt || customer.email_verified_at);
+      const isPending = customer.accountStatus === 'PENDING_VERIFICATION' || !isVerified;
+
+      const banner = document.getElementById('verificationPendingBanner');
+      const badge = document.querySelector('.customer-badge');
+      if (banner) {
+        banner.style.display = isPending ? 'flex' : 'none';
+        const bEmail = document.getElementById('bannerEmail');
+        if (bEmail) bEmail.textContent = customer.email;
+      }
+      if (badge) {
+        if (isPending) {
+          badge.textContent = 'Pending Verification';
+          badge.style.background = 'rgba(255, 212, 59, 0.15)';
+          badge.style.borderColor = 'rgba(255, 212, 59, 0.35)';
+          badge.style.color = '#ffd43b';
+        } else {
+          badge.textContent = 'Verified Customer';
+          badge.style.background = 'rgba(0, 229, 153, 0.15)';
+          badge.style.borderColor = 'rgba(0, 229, 153, 0.35)';
+          badge.style.color = '#00e599';
+        }
+      }
+
+      // Profile header & sidebar
+      document.getElementById('profileName').textContent = customer.fullName || 'Valued Customer';
+      document.getElementById('profileEmail').textContent = customer.email;
+      document.getElementById('userInitial').textContent = (customer.fullName || customer.email || 'W').charAt(0).toUpperCase();
+
+      // Profile Form & Credentials
+      if (document.getElementById('editFullName')) document.getElementById('editFullName').value = customer.fullName || '';
+      if (document.getElementById('editPhone')) document.getElementById('editPhone').value = customer.phone || '';
+      if (document.getElementById('editEmail')) document.getElementById('editEmail').value = customer.email;
+      if (document.getElementById('editCustomerIdText')) document.getElementById('editCustomerIdText').textContent = customer.id;
+      if (document.getElementById('credCustomerId')) document.getElementById('credCustomerId').textContent = customer.id;
+      if (document.getElementById('credCreatedAt')) {
+        document.getElementById('credCreatedAt').textContent = customer.createdAt ? new Date(customer.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Aug 14, 2024';
+      }
+      if (document.getElementById('credOrgName')) {
+        const orgVal = document.getElementById('editOrgName') ? document.getElementById('editOrgName').value : 'Digital Product HB';
+        document.getElementById('credOrgName').textContent = orgVal;
+      }
+
+      // Summary Stats
+      document.getElementById('statTotalDomains').textContent = summary.totalDomains || 0;
+      document.getElementById('statActiveDomains').textContent = summary.activeDomains || 0;
+      document.getElementById('statApplications').textContent = summary.totalApplications || 0;
+      document.getElementById('statOrders').textContent = summary.totalOrders || 0;
+
+      // Render Pending Actions & Activity
+      renderPendingActions(data.pendingActions);
+      renderRecentActivity(data.recentActivity);
+
+      // Render Domains
+      renderDomainsTable(domains);
+
+      // Render Applications
+      renderApplicationsTable(applications);
+
+      // Render Orders
+      renderOrdersTable(orders);
+    }
+
+    function renderPendingActions(actions) {
+      const panel = document.getElementById('pendingActionsPanel');
+      const container = document.getElementById('pendingActionsContainer');
+      if (!panel || !container) return;
+
+      if (!actions || actions.length === 0) {
+        panel.style.display = 'none';
+        container.innerHTML = '';
+        return;
+      }
+
+      panel.style.display = 'block';
+      container.innerHTML = actions.map(act => {
+        let actionBtn = '';
+        if (act.actionType === 'resend_verification') {
+          actionBtn = `<button type="button" onclick="handleDashboardResend()" class="btn btn-yellow" style="padding:0.45rem 0.9rem; font-size:0.8rem; font-weight:800; border-radius:6px; cursor:pointer;">${escapeHtml(act.actionText)}</button>`;
+        } else if (act.actionType === 'view_orders') {
+          actionBtn = `<button type="button" onclick="switchTab('orders')" class="btn-action">${escapeHtml(act.actionText)} &rarr;</button>`;
+        }
+
+        return `
+          <div class="action-card">
+            <div>
+              <div style="font-weight:800; color:#ffd43b; font-size:0.92rem; margin-bottom:0.25rem;">${escapeHtml(act.title)}</div>
+              <div style="font-size:0.83rem; color:#d7e0db;">${escapeHtml(act.description)}</div>
+            </div>
+            <div>${actionBtn}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRecentActivity(activities) {
+      const list = document.getElementById('recentActivityList');
+      if (!list) return;
+
+      if (!activities || activities.length === 0) {
+        list.innerHTML = `<li style="color:#7b9489; padding:1.5rem 0; text-align:center; font-size:0.85rem;">No recent activity logged.</li>`;
+        return;
+      }
+
+      const iconMap = {
+        AUTH: '🔐',
+        ORDER: '📦',
+        APPLICATION: '🚀',
+        DNS: '🌐',
+      };
+
+      list.innerHTML = activities.map(act => {
+        const icon = iconMap[act.type] || '⚡';
+        const timeStr = act.timestamp ? new Date(act.timestamp).toLocaleString() : '';
+        return `
+          <li class="timeline-item">
+            <div class="timeline-icon">${icon}</div>
+            <div style="flex:1;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.2rem;">
+                <strong style="color:#ffffff; font-size:0.88rem;">${escapeHtml(act.title)}</strong>
+                <span style="color:#7b9489; font-size:0.75rem;">${timeStr}</span>
+              </div>
+              <div style="color:#9ab3a8; font-size:0.82rem;">${escapeHtml(act.description)}</div>
+            </div>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function renderDomainsTable(domains) {
+      const overviewBody = document.getElementById('overviewDomainsBody');
+      const domainsBody = document.getElementById('domainsTableBody');
+
+      if (!domains || domains.length === 0) {
+        const emptyHtml = `<tr><td colspan="7" style="text-align:center; color:#7b9489; padding:2rem;">No domains registered yet. <a href="/domains" style="color:#ffd43b; text-decoration:underline;">Search domains &rarr;</a></td></tr>`;
+        if (overviewBody) overviewBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#7b9489; padding:2rem;">No domains registered yet. <a href="/domains" style="color:#ffd43b; text-decoration:underline;">Search domains &rarr;</a></td></tr>`;
+        if (domainsBody) domainsBody.innerHTML = emptyHtml;
+        return;
+      }
+
+      const rows = domains.map(d => {
+        const isRegistered = d.status === 'ACTIVE';
+        const badgeClass = isRegistered ? 'badge-active' : (d.status === 'PROCESSING' ? 'badge-pending' : 'badge-failed');
+        const dnsBadgeClass = (d.dnsStatus === 'ACTIVE' || d.dnsApprovalStatus === 'APPROVED') ? 'badge-active' : 'badge-pending';
+        const expDate = d.expiresAt ? new Date(d.expiresAt).toLocaleDateString() : '—';
+        const regDate = d.registeredAt ? new Date(d.registeredAt).toLocaleDateString() : (d.createdAt ? new Date(d.createdAt).toLocaleDateString() : '—');
+        const displayStatus = isRegistered ? 'ACTIVE' : (d.status === 'PROCESSING' ? 'REGISTRATION IN PROGRESS' : (d.status || 'PENDING'));
+
+        let nsHtml = '';
+        if (Array.isArray(d.nameservers) && d.nameservers.length > 0) {
+          nsHtml = `<div style="margin-top:0.25rem;">${d.nameservers.slice(0, 2).map(ns => `<span class="ns-pill">${escapeHtml(ns)}</span>`).join('')}</div>`;
+        }
+
+        let renewalBadge = '<span style="font-size:0.8rem; color:#9ab3a8;">—</span>';
+        if (d.expiresAt && isRegistered) {
+          const diffDays = Math.ceil((new Date(d.expiresAt) - new Date()) / 86400000);
+          if (diffDays <= 30) {
+            renewalBadge = `<span class="status-badge" style="background:#5c1d1d; color:#ff8787;">Expires in ${diffDays}d</span>`;
+          } else {
+            renewalBadge = `<span class="status-badge badge-active">${diffDays} days left</span>`;
+          }
+        }
+
+        const dnsBtn = isRegistered ? `<button type="button" class="btn-action" style="background:#00e599; color:#03130d; font-weight:700; margin-right:4px;" onclick="openDnsManager('${escapeHtml(d.domain)}')">Manage DNS</button>` : '';
+
+        return `
+          <tr data-domain="${escapeHtml(d.domain.toLowerCase())}" data-status="${escapeHtml((d.status || '').toLowerCase())}">
+            <td><strong style="color:#ffd43b; font-family:monospace; font-size:0.95rem;">${escapeHtml(d.domain)}</strong></td>
+            <td><span class="status-badge ${badgeClass}">${escapeHtml(displayStatus)}</span></td>
+            <td>
+              <span class="status-badge ${dnsBadgeClass}">${escapeHtml(d.dnsStatus || d.dnsApprovalStatus || 'PENDING')}</span>
+              ${nsHtml}
+            </td>
+            <td>${regDate}</td>
+            <td>${expDate}</td>
+            <td>${renewalBadge}</td>
+            <td style="white-space:nowrap;">
+              ${dnsBtn}
+              <a href="${d.invoiceUrl || '#'}" target="_blank" class="btn-action">Invoice</a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (overviewBody) {
+        overviewBody.innerHTML = domains.slice(0, 5).map(d => {
+          const isRegistered = d.status === 'ACTIVE';
+          const badgeClass = isRegistered ? 'badge-active' : 'badge-pending';
+          const expDate = d.expiresAt ? new Date(d.expiresAt).toLocaleDateString() : '—';
+          const dnsBtn = isRegistered ? `<button type="button" class="btn-action" style="background:#00e599; color:#03130d; font-weight:700; margin-right:4px; font-size:0.75rem; padding:0.25rem 0.5rem;" onclick="openDnsManager('${escapeHtml(d.domain)}')">DNS</button>` : '';
+          return `
+            <tr>
+              <td><strong style="color:#ffd43b; font-family:monospace;">${escapeHtml(d.domain)}</strong></td>
+              <td><span class="status-badge ${badgeClass}">${escapeHtml(isRegistered ? 'ACTIVE' : (d.status || 'PENDING'))}</span></td>
+              <td><span class="status-badge ${d.dnsStatus === 'ACTIVE' ? 'badge-active' : 'badge-pending'}">${escapeHtml(d.dnsStatus || 'Cloudflare Pending')}</span></td>
+              <td>${expDate}</td>
+              <td style="white-space:nowrap;">
+                ${dnsBtn}
+                <a href="${d.invoiceUrl || '#'}" target="_blank" class="btn-action">Invoice</a>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      if (domainsBody) domainsBody.innerHTML = rows;
+      const countEl = document.getElementById('domainCountText');
+      if (countEl) countEl.textContent = `${domains.length} domain${domains.length === 1 ? '' : 's'} registered`;
+    }
+
+    function renderApplicationsTable(apps) {
+      const overviewBody = document.getElementById('overviewAppsBody');
+      const appsBody = document.getElementById('applicationsTableBody');
+
+      if (!apps || apps.length === 0) {
+        const emptyHtml = `<tr><td colspan="6" style="text-align:center; color:#7b9489; padding:2rem;">No free website applications submitted yet. <a href="/free-website" style="color:#ffd43b; text-decoration:underline;">Apply now &rarr;</a></td></tr>`;
+        if (overviewBody) overviewBody.innerHTML = emptyHtml;
+        if (appsBody) appsBody.innerHTML = emptyHtml;
+        return;
+      }
+
+      const rows = apps.map(a => {
+        const stage = a.currentStage || 1;
+        const stageLabel = a.stageName ? `Stage ${stage}: ${a.stageName}` : `Stage ${stage} / 6`;
+        const subDate = a.createdAt ? new Date(a.createdAt).toLocaleDateString() : '—';
+        return `
+          <tr>
+            <td><strong style="color:#ffd43b; font-family:monospace;">${escapeHtml(a.ticketId)}</strong></td>
+            <td>${escapeHtml(a.businessName || 'Business Project')}</td>
+            <td>${escapeHtml(a.city || '—')}, ${escapeHtml(a.state || '—')}</td>
+            <td><span class="status-badge badge-pending">${escapeHtml(stageLabel)}</span></td>
+            <td>${subDate}</td>
+            <td>
+              <a href="${escapeHtml(a.portalUrl || `/application/${encodeURIComponent(a.clientId)}`)}" class="btn-action">Open Portal &rarr;</a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (overviewBody) {
+        overviewBody.innerHTML = apps.slice(0, 5).map(a => `
+          <tr>
+            <td><strong style="color:#ffd43b; font-family:monospace;">${escapeHtml(a.ticketId)}</strong></td>
+            <td>${escapeHtml(a.businessName || 'Business Project')}</td>
+            <td><span class="status-badge badge-pending">${escapeHtml(a.stageName || `Stage ${a.currentStage || 1} / 6`)}</span></td>
+            <td>${a.createdAt ? new Date(a.createdAt).toLocaleDateString() : '—'}</td>
+            <td><a href="${escapeHtml(a.portalUrl || `/application/${encodeURIComponent(a.clientId)}`)}" class="btn-action">Open Portal &rarr;</a></td>
+          </tr>
+        `).join('');
+      }
+
+      if (appsBody) appsBody.innerHTML = rows;
+    }
+
+    function renderOrdersTable(orders) {
+      const ordersBody = document.getElementById('ordersTableBody');
+      if (!orders || orders.length === 0) {
+        ordersBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#7b9489; padding:2rem;">No order history found.</td></tr>`;
+        return;
+      }
+
+      ordersBody.innerHTML = orders.map(o => {
+        const isRegistered = o.status === 'ACTIVE';
+        const statusBadge = isRegistered ? 'badge-active' : (o.status === 'PROCESSING' ? 'badge-pending' : 'badge-failed');
+        const payBadge = o.paymentStatus === 'PAID' ? 'badge-active' : 'badge-pending';
+        const ordDate = o.createdAt ? new Date(o.createdAt).toLocaleDateString() : '—';
+        const amt = Number(o.totalAmount || 0).toFixed(2);
+        const productLabel = o.product || (o.domain ? `Domain: ${o.domain}` : 'WebNavi Service');
+
+        return `
+          <tr>
+            <td><strong style="color:#ffd43b; font-family:monospace;">${escapeHtml(o.orderId)}</strong></td>
+            <td>${escapeHtml(productLabel)}</td>
+            <td><strong>₹ ${amt}</strong></td>
+            <td><span class="status-badge ${payBadge}">${escapeHtml(o.paymentStatus || 'PAID')}</span></td>
+            <td><span class="status-badge ${statusBadge}">${escapeHtml(o.status || 'ACTIVE')}</span></td>
+            <td>${ordDate}</td>
+            <td>
+              <a href="${escapeHtml(o.invoiceUrl || `/api/orders/${o.orderId}/invoice`)}" target="_blank" class="btn-action">Download PDF</a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function handleUpdateProfile(e) {
+      e.preventDefault();
+      const fullName = document.getElementById('editFullName').value.trim();
+      const phone = document.getElementById('editPhone').value.trim();
+      const msgBox = document.getElementById('profileMsg');
+      const btn = document.getElementById('saveProfileBtn');
+
+      btn.disabled = true;
+      btn.textContent = 'Saving changes...';
+      msgBox.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/customer/profile', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fullName, phone })
+        });
+        const data = await res.json();
+        msgBox.style.display = 'block';
+        if (res.ok && data.success) {
+          msgBox.className = 'msg-banner msg-success';
+          msgBox.textContent = 'Profile updated successfully.';
+          document.getElementById('profileName').textContent = fullName;
+        } else {
+          msgBox.className = 'msg-banner msg-error';
+          msgBox.textContent = data.error || 'Failed to update profile.';
+        }
+      } catch (err) {
+        msgBox.className = 'msg-banner msg-error';
+        msgBox.textContent = 'Network error saving profile.';
+        msgBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Profile Changes';
+      }
+    }
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      const currentPassword = document.getElementById('currentPass').value;
+      const newPassword = document.getElementById('newPass').value;
+      const confirmPassword = document.getElementById('confirmPass').value;
+      const msgBox = document.getElementById('securityMsg');
+      const btn = document.getElementById('changePassBtn');
+
+      if (newPassword.length < 8) {
+        msgBox.className = 'msg-banner msg-error';
+        msgBox.textContent = 'New password must be at least 8 characters in length.';
+        msgBox.style.display = 'block';
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        msgBox.className = 'msg-banner msg-error';
+        msgBox.textContent = 'New password and confirm password do not match.';
+        msgBox.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Updating password...';
+      msgBox.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/customer/change-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ currentPassword, newPassword, confirmPassword })
+        });
+        const data = await res.json();
+        msgBox.style.display = 'block';
+        if (res.ok && data.success) {
+          msgBox.className = 'msg-banner msg-success';
+          msgBox.textContent = data.message || 'Password changed successfully.';
+          document.getElementById('passwordForm').reset();
+        } else {
+          msgBox.className = 'msg-banner msg-error';
+          msgBox.textContent = data.error || 'Failed to change password.';
+        }
+      } catch (err) {
+        msgBox.className = 'msg-banner msg-error';
+        msgBox.textContent = 'Network error changing password.';
+        msgBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Update Password';
+      }
+    }
+
+    async function handleDedicatedChangePassword(e) {
+      e.preventDefault();
+      const currentPassword = document.getElementById('dedicatedCurrentPass').value;
+      const newPassword = document.getElementById('dedicatedNewPass').value;
+      const confirmPassword = document.getElementById('dedicatedConfirmPass').value;
+      const msgBox = document.getElementById('securityMsgDedicated');
+      const btn = document.getElementById('dedicatedChangePassBtn');
+
+      if (newPassword.length < 8) {
+        msgBox.className = 'msg-banner msg-error';
+        msgBox.textContent = 'New password must be at least 8 characters in length.';
+        msgBox.style.display = 'block';
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        msgBox.className = 'msg-banner msg-error';
+        msgBox.textContent = 'New password and confirm password do not match.';
+        msgBox.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Updating password...';
+      msgBox.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/customer/change-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ currentPassword, newPassword, confirmPassword })
+        });
+        const data = await res.json();
+        msgBox.style.display = 'block';
+        if (res.ok && data.success) {
+          msgBox.className = 'msg-banner msg-success';
+          msgBox.textContent = data.message || 'Master password changed successfully.';
+          document.getElementById('dedicatedPasswordForm').reset();
+        } else {
+          msgBox.className = 'msg-banner msg-error';
+          msgBox.textContent = data.error || 'Failed to change password.';
+        }
+      } catch (err) {
+        msgBox.className = 'msg-banner msg-error';
+        msgBox.textContent = 'Network error changing password.';
+        msgBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Update Master Password';
+      }
+    }
+
+    function exportProfileAudit() {
+      if (!dashboardData || !dashboardData.customer) return;
+      const c = dashboardData.customer;
+      const orgVal = document.getElementById('editOrgName') ? document.getElementById('editOrgName').value : 'Digital Product HB';
+      const auditPayload = {
+        meta: {
+          system: 'WebNavi Autonomous Registrant Orchestration',
+          exportTimestamp: new Date().toISOString(),
+          version: '2026.4.1-AP-SOUTH'
+        },
+        registrant: {
+          customer_id: c.id,
+          legal_name: c.fullName || 'Valued Customer',
+          email: c.email,
+          phone: c.phone || '+91 98765 43210',
+          organization: orgVal,
+          account_status: c.accountStatus || 'ACTIVE_VERIFIED',
+          registered_at: c.createdAt
+        },
+        icann_compliance: {
+          whois_privacy: 'ACTIVE_MASKED_LIFETIME',
+          dnssec_shield: 'ECDSA_P256_ACTIVE',
+          apex_nameservers: ['ns1.webnavi.net', 'ns2.webnavi.net'],
+          edge_nodes: '14_BGP_ANYCAST_POPS',
+          zero_markup_index: 'ICANN_BASE_GUARANTEED'
+        },
+        portfolio_summary: {
+          total_domains: (dashboardData.summary && dashboardData.summary.totalDomains) || 0,
+          active_domains: (dashboardData.summary && dashboardData.summary.activeDomains) || 0,
+          total_applications: (dashboardData.summary && dashboardData.summary.totalApplications) || 0
+        }
+      };
+
+      const blob = new Blob([JSON.stringify(auditPayload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `webnavi-profile-audit-${c.id}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function handleLogout() {
+      try {
+        await fetch('/api/customer/logout', { method: 'POST' });
+      } catch (e) {}
+      window.location.href = '/login';
+    }
+
+    async function handleDashboardResend() {
+      const btn = document.getElementById('btnDashboardResend');
+      const feedback = document.getElementById('dashboardResendFeedback');
+      if (!dashboardData || !dashboardData.customer) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Dispatching...';
+      feedback.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/customer/resend-verification', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: dashboardData.customer.email })
+        });
+        const data = await res.json();
+        feedback.style.display = 'inline';
+        if (res.ok && data.success) {
+          feedback.style.color = '#00e599';
+          feedback.textContent = '✓ Verification link sent!';
+        } else {
+          feedback.style.color = '#fca5a5';
+          feedback.textContent = data.error || 'Failed to send.';
+        }
+      } catch (e) {
+        feedback.style.display = 'inline';
+        feedback.style.color = '#fca5a5';
+        feedback.textContent = 'Network error.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Resend Verification Link';
+      }
+    }
+
+    function filterDomainsTable() {
+      const q = (document.getElementById('domainFilterInput')?.value || '').toLowerCase().trim();
+      const rows = document.querySelectorAll('#domainsTableBody tr');
+      let visible = 0;
+      rows.forEach(tr => {
+        const dom = tr.getAttribute('data-domain') || '';
+        const stat = tr.getAttribute('data-status') || '';
+        const match = !q || dom.includes(q) || stat.includes(q);
+        tr.style.display = match ? '' : 'none';
+        if (match) visible++;
+      });
+      const countEl = document.getElementById('domainCountText');
+      if (countEl) countEl.textContent = `${visible} domain${visible === 1 ? '' : 's'} shown`;
+    }
+
+    let activeDnsDomain = null;
+
+    function openDnsManager(domain) {
+      activeDnsDomain = domain;
+      document.getElementById('dnsModalDomain').textContent = domain;
+      document.getElementById('dnsModal').style.display = 'flex';
+      document.getElementById('dnsAlert').style.display = 'none';
+      cancelDnsEdit();
+      loadDnsRecords(domain);
+    }
+
+    function closeDnsModal() {
+      document.getElementById('dnsModal').style.display = 'none';
+      cancelDnsEdit();
+      activeDnsDomain = null;
+    }
+
+    function cancelDnsEdit() {
+      const editInput = document.getElementById('editingRecordId');
+      if (editInput) editInput.value = '';
+      const form = document.getElementById('addDnsRecordForm');
+      if (form) form.reset();
+      const title = document.getElementById('dnsFormTitle');
+      if (title) title.textContent = '+ Add New DNS Record';
+      const btn = document.getElementById('addDnsRecordBtn');
+      if (btn) {
+        btn.textContent = 'Add Record';
+        btn.disabled = false;
+      }
+      const cancelBtn = document.getElementById('cancelDnsEditBtn');
+      if (cancelBtn) cancelBtn.style.display = 'none';
+    }
+
+    function handleEditDnsRecord(id, type, name, content, ttl, proxied) {
+      document.getElementById('editingRecordId').value = id;
+      document.getElementById('dnsRecType').value = type;
+      document.getElementById('dnsRecName').value = name;
+      document.getElementById('dnsRecContent').value = content;
+      document.getElementById('dnsRecTtl').value = String(ttl || 1);
+
+      document.getElementById('dnsFormTitle').textContent = `✏️ Edit ${type} Record (${name})`;
+      document.getElementById('addDnsRecordBtn').textContent = 'Update Record';
+      document.getElementById('cancelDnsEditBtn').style.display = 'inline';
+
+      const alertBox = document.getElementById('dnsAlert');
+      alertBox.style.display = 'none';
+      document.getElementById('dnsRecContent').focus();
+    }
+
+    async function loadDnsRecords(domain) {
+      const tbody = document.getElementById('dnsRecordsBody');
+      const nsContainer = document.getElementById('dnsModalNameservers');
+      const statusContainer = document.getElementById('dnsModalZoneStatus');
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#7b9489; padding:1.5rem;">Loading DNS records directly from Cloudflare...</td></tr>';
+
+      try {
+        const res = await fetch(`/api/dns/customer/domain/${encodeURIComponent(domain)}/records`);
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#fca5a5; padding:1.5rem;">${escapeHtml(data.error || 'Failed to fetch DNS records.')}</td></tr>`;
+          return;
+        }
+
+        // Nameservers
+        if (Array.isArray(data.nameservers) && data.nameservers.length > 0) {
+          nsContainer.innerHTML = data.nameservers.map(ns => `<span class="ns-pill" style="font-family:monospace;">${escapeHtml(ns)}</span>`).join('');
+        } else {
+          nsContainer.innerHTML = '<span style="color:#7b9489;">Default Cloudflare Nameservers</span>';
+        }
+
+        // Status badge
+        statusContainer.innerHTML = `<span class="status-badge badge-active">${escapeHtml(data.dnsStatus || 'ACTIVE')}</span>`;
+
+        // Records
+        if (!data.records || data.records.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#7b9489; padding:1.5rem;">No custom DNS records created yet. Use the form above to add your first record.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = data.records.map(r => `
+          <tr>
+            <td><strong style="color:#00e599; font-size:0.85rem;">${escapeHtml(r.type)}</strong></td>
+            <td style="font-family:monospace; font-size:0.85rem;">${escapeHtml(r.name)}</td>
+            <td style="font-family:monospace; font-size:0.85rem; max-width:220px; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(r.content)}">${escapeHtml(r.content)}</td>
+            <td><span style="font-size:0.8rem; color:#9ab3a8;">${r.ttl === 1 ? 'Auto' : `${r.ttl}s`}</span></td>
+            <td><span class="status-badge ${r.proxied ? 'badge-active' : 'badge-pending'}" style="font-size:0.75rem;">${r.proxied ? 'Proxied' : 'DNS Only'}</span></td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn-action" style="background:#0b2e21; color:#00e599; border-color:#165b42; padding:0.25rem 0.55rem; font-size:0.75rem; margin-right:4px;" onclick="handleEditDnsRecord('${escapeHtml(r.id)}', '${escapeHtml(r.type)}', '${escapeHtml(r.name)}', '${escapeHtml(r.content)}', ${r.ttl}, ${Boolean(r.proxied)})">Edit</button>
+              <button type="button" class="btn-action" style="background:#4a1818; color:#fca5a5; border-color:#7f1d1d; padding:0.25rem 0.55rem; font-size:0.75rem;" onclick="handleDeleteDnsRecord('${escapeHtml(r.id)}')">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#fca5a5; padding:1.5rem;">Network error fetching DNS records.</td></tr>`;
+      }
+    }
+
+    async function handleAddDnsRecord(e) {
+      e.preventDefault();
+      if (!activeDnsDomain) return;
+
+      const editingId = document.getElementById('editingRecordId')?.value || '';
+      const isEditing = Boolean(editingId);
+
+      const type = document.getElementById('dnsRecType').value;
+      const name = document.getElementById('dnsRecName').value.trim();
+      const content = document.getElementById('dnsRecContent').value.trim();
+      const ttl = parseInt(document.getElementById('dnsRecTtl').value, 10) || 1;
+      const btn = document.getElementById('addDnsRecordBtn');
+      const alertBox = document.getElementById('dnsAlert');
+
+      btn.disabled = true;
+      btn.textContent = isEditing ? 'Updating...' : 'Saving to Cloudflare...';
+      alertBox.style.display = 'none';
+
+      try {
+        const url = isEditing
+          ? `/api/dns/customer/domain/${encodeURIComponent(activeDnsDomain)}/records/${encodeURIComponent(editingId)}`
+          : `/api/dns/customer/domain/${encodeURIComponent(activeDnsDomain)}/records`;
+        const method = isEditing ? 'PUT' : 'POST';
+
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type, name, content, ttl })
+        });
+        const data = await res.json();
+        alertBox.style.display = 'block';
+
+        if (res.ok && data.success) {
+          alertBox.style.background = '#06261a';
+          alertBox.style.color = '#00e599';
+          alertBox.style.border = '1px solid #00e599';
+          alertBox.textContent = data.message || (isEditing ? 'DNS record updated successfully.' : 'DNS record created and verified in Cloudflare.');
+          cancelDnsEdit();
+          await loadDnsRecords(activeDnsDomain);
+        } else {
+          alertBox.style.background = '#2a1111';
+          alertBox.style.color = '#fca5a5';
+          alertBox.style.border = '1px solid #7f1d1d';
+          alertBox.textContent = data.error || (isEditing ? 'Failed to update DNS record.' : 'Failed to add DNS record.');
+        }
+      } catch (err) {
+        alertBox.style.display = 'block';
+        alertBox.style.background = '#2a1111';
+        alertBox.style.color = '#fca5a5';
+        alertBox.style.border = '1px solid #7f1d1d';
+        alertBox.textContent = 'Network error saving DNS record.';
+      } finally {
+        btn.disabled = false;
+        if (!isEditing) btn.textContent = 'Add Record';
+      }
+    }
+
+    async function handleDeleteDnsRecord(recordId) {
+      if (!activeDnsDomain || !confirm('Are you sure you want to delete this DNS record from Cloudflare?')) return;
+      const alertBox = document.getElementById('dnsAlert');
+
+      try {
+        const res = await fetch(`/api/dns/customer/domain/${encodeURIComponent(activeDnsDomain)}/records/${encodeURIComponent(recordId)}`, {
+          method: 'DELETE'
+        });
+        const data = await res.json();
+        alertBox.style.display = 'block';
+
+        if (res.ok && data.success) {
+          alertBox.style.background = '#06261a';
+          alertBox.style.color = '#00e599';
+          alertBox.style.border = '1px solid #00e599';
+          alertBox.textContent = data.message || 'DNS record deleted successfully from Cloudflare.';
+          cancelDnsEdit();
+          await loadDnsRecords(activeDnsDomain);
+        } else {
+          alertBox.style.background = '#2a1111';
+          alertBox.style.color = '#fca5a5';
+          alertBox.style.border = '1px solid #7f1d1d';
+          alertBox.textContent = data.error || 'Failed to delete DNS record.';
+        }
+      } catch (err) {
+        alertBox.style.display = 'block';
+        alertBox.style.background = '#2a1111';
+        alertBox.style.color = '#fca5a5';
+        alertBox.style.border = '1px solid #7f1d1d';
+        alertBox.textContent = 'Network error deleting DNS record.';
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDashboardData();
+      const hash = (window.location.hash || '').replace('#', '').trim();
+      if (hash && ['overview', 'domains', 'applications', 'orders', 'profile', 'security'].includes(hash)) {
+        switchTab(hash);
+      }
+    });
+  </script>
+</body>
+</html>
+

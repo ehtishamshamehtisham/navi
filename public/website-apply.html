@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apply for Website Plan — WebNavi</title>
+  <meta name="description" content="Complete your website plan application and verify your email to start your WebNavi project.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/webnavi-logo-badge.svg">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    @keyframes topBarMarqueeLTR {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+    .top-bar {
+      justify-content: flex-start;
+      height: 38px;
+      min-height: 38px;
+      overflow: hidden;
+    }
+    .top-bar-track {
+      justify-content: flex-start !important;
+      width: max-content !important;
+      animation: topBarMarqueeLTR 24s linear infinite !important;
+    }
+    .top-bar-item:nth-child(2) {
+      display: inline-flex !important;
+    }
+    .apply-wrap {
+      max-width: 720px;
+      margin: 2.5rem auto 4rem;
+    }
+    .selected-plan-banner {
+      background: linear-gradient(180deg, rgba(0, 229, 153, 0.08) 0%, #061811 100%);
+      border: 1px solid rgba(0, 229, 153, 0.45);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .selected-plan-price {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #ffd43b;
+      font-family: var(--font-mono);
+    }
+    @media (max-width: 640px) {
+      .apply-wrap {
+        margin: 1.5rem auto 3rem;
+      }
+      .form-group-row {
+        grid-template-columns: 1fr !important;
+      }
+    }
+    @media (max-width: 480px) {
+      .container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      .footer-sublinks {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navigation (Same as Landing Page) -->
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-glyph">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+            <polyline points="4 17 9 7 12 13 15 7 20 17" />
+          </svg>
+        </span>
+        <span>WebNavi</span>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="/" class="nav-link">Home</a></li>
+          <li><a href="/#how-it-works" class="nav-link">How It Works</a></li>
+          <li class="nav-item-dropdown">
+            <a href="/#the-math" class="nav-link nav-dropdown-trigger" id="pricingDropdownTrigger" aria-haspopup="true" aria-expanded="false">
+              <span>Pricing</span>
+              <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </a>
+            <div class="nav-dropdown-menu" aria-labelledby="pricingDropdownTrigger">
+              <a href="/domains" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                  </svg>
+                  <span class="pricing-item-name">Domain</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+              <a href="/hosting" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
+                  </svg>
+                  <span class="pricing-item-name">Hosting</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+              <a href="/website" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                  </svg>
+                  <span class="pricing-item-name">Websites</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+              <a href="/seo" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
+                  </svg>
+                  <span class="pricing-item-name">SEO / GEO / AEO</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+              <a href="/videos" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                  </svg>
+                  <span class="pricing-item-name">Brand / Promotional Videos</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+            </div>
+          </li>
+          <li><a href="/#builder" class="nav-link">The Builder</a></li>
+          <li><a href="/#founder-note" class="nav-link">Founder Note</a></li>
+          <li><a href="/contact" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="navbarCurrencyToggle" class="currency-toggle-btn flag-only-btn" title="Toggle Country / Currency">
+          <span class="flag" id="navFlag">
+            <svg class="flag-icon" width="22" height="15" viewBox="0 0 640 480" style="border-radius:2px; vertical-align:middle; display:inline-block; flex-shrink:0;" aria-label="India Flag"><path fill="#FF9933" d="M0 0h640v160H0z"/><path fill="#FFFFFF" d="M0 160h640v160H0z"/><path fill="#128807" d="M0 320h640v160H0z"/><g transform="translate(320 240)"><circle r="40" fill="none" stroke="#000080" stroke-width="5"/><circle r="8" fill="#000080"/></g></svg>
+          </span>
+          <span class="code" id="navCurrencyCode" style="display:none;"></span>
+        </button>
+
+        <a href="/login" class="nav-link" id="navCustomerLink" style="font-size:0.85rem; font-weight:600; text-decoration:none; color:#d7e0db; margin-right:0.25rem;">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="apply-wrap">
+        <div style="margin-bottom:1rem;">
+          <a href="/website" style="color:#00e599; font-family:var(--font-mono); font-size:0.82rem; text-decoration:none;">
+            &larr; Back to Website Plans
+          </a>
+        </div>
+
+        <!-- Selected Plan Summary -->
+        <div class="selected-plan-banner" id="selectedPlanBanner">
+          <div>
+            <div style="font-size:0.7rem; color:#00e599; font-family:var(--font-mono); font-weight:800; text-transform:uppercase; letter-spacing:0.06em;">
+              Selected Website Package
+            </div>
+            <h1 id="planTitleDisplay" style="font-size:1.35rem; font-weight:900; color:#ffffff; margin:0.2rem 0 0.25rem 0;">
+              Growth Plan — Complete Business + Domain
+            </h1>
+            <div id="planMetaDisplay" style="font-size:0.82rem; color:#9cb1a6;">
+              Up to 10 Pages • 1-Year Domain Included • SEO + GEO + AEO
+            </div>
+          </div>
+          <div class="selected-plan-price" id="planPriceDisplay">₹15,000</div>
+        </div>
+
+        <!-- Application Form -->
+        <form id="planApplyForm" class="form-section-card" novalidate>
+          <div class="form-header-row">
+            <h2 class="form-section-title">Project Application</h2>
+            <span class="form-step-tag">Create Account &amp; Apply</span>
+          </div>
+          <p class="form-section-desc">
+            Fill in your details and set a password. We'll send a verification email right after you submit.
+          </p>
+
+          <div id="applyErrorBox" style="display:none; background:rgba(248,113,113,0.14); border:1px solid rgba(248,113,113,0.4); color:#f87171; border-radius:8px; padding:0.75rem 1rem; margin-bottom:1.15rem; font-size:0.85rem;"></div>
+
+          <div id="applyFormFields">
+            <div class="form-group-row">
+              <div class="form-group">
+                <label for="fullNameInput" class="form-label">
+                  Your Name <span style="color: var(--accent-yellow);">*</span>
+                </label>
+                <input type="text" id="fullNameInput" class="form-control" placeholder="e.g. Alex Morgan" required autocomplete="name">
+              </div>
+
+              <div class="form-group">
+                <label for="businessNameInput" class="form-label">
+                  Business Name <span style="color: var(--accent-yellow);">*</span>
+                </label>
+                <input type="text" id="businessNameInput" class="form-control" placeholder="e.g. Green Leaf Cafe" required>
+              </div>
+            </div>
+
+            <div class="form-group-row">
+              <div class="form-group">
+                <label for="emailInput" class="form-label">
+                  Email Address <span style="color: var(--accent-yellow);">*</span>
+                </label>
+                <input type="email" id="emailInput" class="form-control" placeholder="contact@mybusiness.com" required autocomplete="email">
+              </div>
+
+              <div class="form-group">
+                <label for="phoneInput" class="form-label">
+                  Mobile Number <span style="color: var(--accent-yellow);">*</span>
+                </label>
+                <input type="tel" id="phoneInput" class="form-control" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric" required autocomplete="tel">
+              </div>
+            </div>
+
+            <div id="loggedInNotice" style="display:none; background:rgba(0,229,153,0.1); border:1px solid rgba(0,229,153,0.3); border-radius:8px; padding:0.75rem 1rem; margin-bottom:1.15rem; font-size:0.85rem; color:#a3e635;">
+              <span id="loggedInText">Signed in</span>
+            </div>
+
+            <div id="passwordFieldsRow" class="form-group-row">
+              <div class="form-group">
+                <label for="accountPasswordInput" class="form-label">
+                  Account Password <span style="color: var(--accent-yellow);">*</span>
+                </label>
+                <input type="password" id="accountPasswordInput" class="form-control" placeholder="Min. 8 characters" minlength="8" autocomplete="new-password" required>
+              </div>
+
+              <div class="form-group">
+                <label for="confirmPasswordInput" class="form-label">
+                  Confirm Password <span style="color: var(--accent-yellow);">*</span>
+                </label>
+                <input type="password" id="confirmPasswordInput" class="form-control" placeholder="Repeat password" minlength="8" autocomplete="new-password" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="socialMediaInput" class="form-label">
+                Social Media <span style="color: var(--text-dim);">(Optional)</span>
+              </label>
+              <input type="text" id="socialMediaInput" class="form-control" placeholder="Instagram, Facebook, or YouTube link / @handle">
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+              <label style="display:flex; align-items:flex-start; gap:0.65rem; font-size:0.82rem; color:#c5d4cc; cursor:pointer; background:#03100b; border:1px solid #163a2b; padding:0.85rem 1rem; border-radius:8px; line-height:1.5;">
+                <input type="checkbox" id="acceptPolicyCheckbox" required style="margin-top:3px; accent-color:#00e599; flex-shrink:0;">
+                <span>I accept the <a href="/privacy" target="_blank" style="color:#00e599; text-decoration:underline;">Privacy Policy</a>, <a href="/terms" target="_blank" style="color:#00e599; text-decoration:underline;">Terms of Service</a>, and <a href="/refund-policy" target="_blank" style="color:#ffd43b; text-decoration:underline;">No Refund Policy</a>. <span style="color: var(--accent-yellow);">*</span></span>
+              </label>
+            </div>
+
+            <div class="form-actions-row" style="justify-content: flex-end; margin-top: 1.5rem;">
+              <button type="submit" id="btnSubmitPlan" class="btn btn-yellow" style="padding: 0.9rem 2rem; font-size: 1rem;">
+                Submit Application &amp; Verify Email &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- Verification Required Screen -->
+          <div id="applySuccessBox" style="display:none;" class="application-success-box">
+            <div class="success-badge-circle" style="border-color:#ffd43b; color:#ffd43b; background:rgba(255,212,59,0.12);">✉️</div>
+            <div class="ticket-pill-display" id="successTicketId">VERIFICATION REQUIRED</div>
+            <h2 style="font-size: 1.65rem; color: var(--text-white); margin-bottom: 0.5rem;">
+              Verify Your Email ID
+            </h2>
+            <p style="color: var(--text-muted); max-width: 480px; margin: 0 auto 1.5rem; line-height: 1.6;">
+              We sent a verification email to <strong id="successEmailDisplay" style="color: #00e599;"></strong>.<br>
+              Please check your <strong>Inbox or Spam folder</strong> and click the verification link to complete your submission.
+            </p>
+            <div id="resendStatusMsg" style="display:none; font-size:0.84rem; color:#00e599; margin-bottom:1rem;"></div>
+            <div style="display:flex; justify-content:center; gap:0.85rem; flex-wrap:wrap;">
+              <button type="button" id="btnResendVerifyEmail" class="btn btn-yellow" style="padding:0.8rem 1.5rem;">
+                Resend Verification Email
+              </button>
+              <a href="/website" class="btn btn-dark" style="padding:0.8rem 1.5rem;">
+                Back to Plans
+              </a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top-grid">
+        <a href="/" class="brand">
+          <span class="brand-glyph">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+              <polyline points="4 17 9 7 12 13 15 7 20 17" />
+            </svg>
+          </span>
+          <span>WebNavi</span>
+        </a>
+        <div class="system-status-indicator">
+          <span class="pulse-dot"></span>
+          <span>All Systems Operational</span>
+        </div>
+        <div class="footer-sublinks">
+          <a href="/" class="footer-sublink">Domains</a>
+          <a href="/website" class="footer-sublink">Website Plans</a>
+          <a href="/cart" class="footer-sublink">Cart</a>
+          <a href="/privacy" class="footer-sublink">Privacy Policy</a>
+          <a href="/terms" class="footer-sublink">Terms of Service</a>
+          <a href="/refund-policy" class="footer-sublink">No Refund Policy</a>
+        </div>
+      </div>
+      <div class="footer-bottom-row">
+        <div>&copy; 2026 WebNavi. Sovereign Web Tools. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/mobile-nav.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const PLANS = {
+        "7k": {
+          name: "Starter Plan — Essential Business Site",
+          price: "₹7,000",
+          meta: "Up to 5 Pages • Domain & Hosting Paid Separately • Basic SEO + GEO + AEO"
+        },
+        "15k": {
+          name: "Growth Plan — Complete Business + Domain",
+          price: "₹15,000",
+          meta: "Up to 10 Pages • 1-Year Domain Included • SEO + GEO + AEO"
+        },
+        "25k": {
+          name: "Pro Plan — Custom Scale & Integrations",
+          price: "₹25,000",
+          meta: "15+ Pages • 1-Year Domain + Priority Hosting • Full SEO + GEO + AEO"
+        },
+        "seo-5k": {
+          name: "SEO + GEO + AEO Starter Plan",
+          price: "₹5,000/mo",
+          meta: "On-Page SEO • Google Business Profile (GEO) • AI Schema (AEO)"
+        },
+        "seo-12k": {
+          name: "SEO + GEO + AEO Growth Plan",
+          price: "₹12,000/mo",
+          meta: "15+ Keywords • Multi-Area GEO Pages • AI Answer Engine Optimization"
+        },
+        "seo-19k": {
+          name: "SEO + GEO + AEO Enterprise Plan",
+          price: "₹19,000/mo",
+          meta: "30+ Keywords • Regional GEO Dominance • Full AEO & CRO"
+        },
+        "hosting": {
+          name: "Managed Cloud Hosting Setup",
+          price: "Website Users",
+          meta: "NVMe Cloud Hosting • Cloudflare SSL • 99.9% Uptime"
+        }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const rawPlan = (params.get("plan") || "").toLowerCase();
+      const isSignUpMode = params.get("mode") === "signup" || !PLANS[rawPlan];
+      const planKey = PLANS[rawPlan] ? rawPlan : "15k";
+      const plan = PLANS[planKey];
+
+      if (isSignUpMode && !PLANS[rawPlan]) {
+        const banner = document.getElementById("selectedPlanBanner");
+        if (banner) banner.style.display = "none";
+      } else {
+        document.getElementById("planTitleDisplay").textContent = plan.name;
+        document.getElementById("planPriceDisplay").textContent = plan.price;
+        document.getElementById("planMetaDisplay").textContent = plan.meta;
+      }
+
+      let loggedInEmail = "";
+      try {
+        const meRes = await fetch("/api/customer/me");
+        const me = await meRes.json();
+        if (meRes.ok && me && me.authenticated && me.customer) {
+          loggedInEmail = (me.customer.email || "").toLowerCase();
+          document.getElementById("passwordFieldsRow").style.display = "none";
+          document.getElementById("accountPasswordInput").required = false;
+          document.getElementById("confirmPasswordInput").required = false;
+          document.getElementById("loggedInNotice").style.display = "block";
+          document.getElementById("loggedInText").textContent = `Signed in as ${me.customer.email} — application will be linked to your account.`;
+          document.getElementById("emailInput").value = me.customer.email || "";
+        }
+      } catch {}
+
+      const emailInp = document.getElementById("emailInput");
+      const pwdRow = document.getElementById("passwordFieldsRow");
+      const pwdInput = document.getElementById("accountPasswordInput");
+      const confInput = document.getElementById("confirmPasswordInput");
+      const noticeBox = document.getElementById("loggedInNotice");
+      const syncAuthFields = () => {
+        const typed = (emailInp.value || "").trim().toLowerCase();
+        const sameUser = Boolean(loggedInEmail && typed === loggedInEmail);
+        if (pwdRow) pwdRow.style.display = sameUser ? "none" : "";
+        if (pwdInput) pwdInput.required = !sameUser;
+        if (confInput) confInput.required = !sameUser;
+        if (noticeBox) noticeBox.style.display = sameUser ? "block" : "none";
+      };
+      if (emailInp) emailInp.addEventListener("input", syncAuthFields);
+
+      const form = document.getElementById("planApplyForm");
+      const errBox = document.getElementById("applyErrorBox");
+      const submitBtn = document.getElementById("btnSubmitPlan");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errBox.style.display = "none";
+
+        const fullName = document.getElementById("fullNameInput").value.trim();
+        const businessName = document.getElementById("businessNameInput").value.trim();
+        const email = document.getElementById("emailInput").value.trim();
+        const phone = document.getElementById("phoneInput").value.trim();
+        const socialMedia = document.getElementById("socialMediaInput").value.trim();
+        const accountPassword = document.getElementById("accountPasswordInput").value;
+        const confirmPassword = document.getElementById("confirmPasswordInput").value;
+        const policyChk = document.getElementById("acceptPolicyCheckbox");
+
+        if (!fullName || !businessName || !email || !phone) {
+          errBox.textContent = "Please fill in your name, business name, email, and mobile number.";
+          errBox.style.display = "block";
+          return;
+        }
+
+        const phoneDigits = phone.replace(/\D/g, "");
+        if (phoneDigits.length !== 10) {
+          errBox.textContent = "Mobile Number must be 10 digits.";
+          errBox.style.display = "block";
+          document.getElementById("phoneInput").focus();
+          return;
+        }
+
+        if (!policyChk || !policyChk.checked) {
+          errBox.textContent = "Please accept the Privacy Policy and No Refund Policy to continue.";
+          errBox.style.display = "block";
+          return;
+        }
+
+        const isSameLoggedIn = Boolean(loggedInEmail && email.toLowerCase() === loggedInEmail);
+        if (!isSameLoggedIn) {
+          if (!accountPassword || accountPassword.length < 8) {
+            errBox.textContent = "Password must be at least 8 characters.";
+            errBox.style.display = "block";
+            return;
+          }
+          if (accountPassword !== confirmPassword) {
+            errBox.textContent = "Passwords do not match.";
+            errBox.style.display = "block";
+            return;
+          }
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting & Sending Verification Email...";
+
+        try {
+          const res = await fetch("/api/applications", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              fullName,
+              businessName,
+              email,
+              phone,
+              instagram: socialMedia,
+              description: isSignUpMode ? 'Account Sign Up / Project Inquiry' : `Selected Website Plan: ${plan.name} (${plan.price})`,
+              accountPassword: !isSameLoggedIn ? accountPassword : undefined,
+              confirmPassword: !isSameLoggedIn ? confirmPassword : undefined
+            })
+          });
+          const data = await res.json();
+
+          if (!res.ok || data.success === false) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = "Submit Application &amp; Verify Email &rarr;";
+            if (data.code === "ACCOUNT_EXISTS") {
+              errBox.innerHTML = `An account with this email already exists. <a href="/login" style="color:#ffd43b;text-decoration:underline;">Sign in here</a> first to submit.`;
+            } else {
+              errBox.textContent = data.error || "Could not submit your application. Please try again.";
+            }
+            errBox.style.display = "block";
+            return;
+          }
+
+          localStorage.setItem("webnavi_verify_context", isSignUpMode ? "signup" : "website");
+          if (data.requiresVerification === false) {
+            window.location.href = isSignUpMode ? "/" : "/?submitted=website";
+            return;
+          }
+          document.getElementById("applyFormFields").style.display = "none";
+          document.getElementById("applySuccessBox").style.display = "block";
+          document.getElementById("successEmailDisplay").textContent = email;
+
+          const resendBtn = document.getElementById("btnResendVerifyEmail");
+          const resendMsg = document.getElementById("resendStatusMsg");
+          if (resendBtn) {
+            resendBtn.onclick = async () => {
+              resendBtn.disabled = true;
+              resendBtn.textContent = "Sending...";
+              try {
+                await fetch("/api/customer/resend-verification", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ email })
+                });
+                if (resendMsg) {
+                  resendMsg.textContent = `Verification email re-sent to ${email}. Check Inbox or Spam.`;
+                  resendMsg.style.display = "block";
+                }
+              } catch {}
+              resendBtn.disabled = false;
+              resendBtn.textContent = "Resend Verification Email";
+            };
+          }
+
+          // Auto-redirect this tab to landing page as soon as email verification completes
+          const targetRedirect = isSignUpMode ? "/" : "/?submitted=website";
+          window.addEventListener("storage", (ev) => {
+            if (ev.key === "webnavi_verified_at") {
+              window.location.href = targetRedirect;
+            }
+          });
+          const pollTimer = setInterval(async () => {
+            try {
+              const r = await fetch("/api/customer/me");
+              if (!r.ok) return;
+              const d = await r.json();
+              if (d && d.customer && d.customer.accountStatus === "ACTIVE") {
+                clearInterval(pollTimer);
+                window.location.href = targetRedirect;
+              }
+            } catch {}
+          }, 2500);
+        } catch (err) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = "Submit Application &amp; Verify Email &rarr;";
+          errBox.textContent = "Network error while submitting. Please try again.";
+          errBox.style.display = "block";
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>
+

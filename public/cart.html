@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Domain Cart &amp; Checkout — WebNavi</title>
+  <meta name="description"
+    content="Review your selected domain, transparent renewal pricing, and complete ICANN registration on WebNavi.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/webnavi-logo-badge.svg">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    html,
+    body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    @keyframes topBarMarqueeLTR {
+      0% {
+        transform: translateX(-50%);
+      }
+
+      100% {
+        transform: translateX(0);
+      }
+    }
+
+    .top-bar {
+      justify-content: flex-start;
+      height: 38px;
+      min-height: 38px;
+      overflow: hidden;
+    }
+
+    .top-bar-track {
+      justify-content: flex-start !important;
+      width: max-content !important;
+      animation: topBarMarqueeLTR 24s linear infinite !important;
+    }
+
+    .top-bar-item:nth-child(2) {
+      display: inline-flex !important;
+    }
+
+    .top-bar-track:hover,
+    .top-bar-track:active {
+      animation-play-state: paused;
+    }
+
+    .cart-page-section {
+      padding: 2rem 0 4rem;
+    }
+
+    .cart-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      color: #7b9489;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .cart-breadcrumb a {
+      color: #00e599;
+      text-decoration: none;
+    }
+
+    .cart-breadcrumb a:hover {
+      text-decoration: underline;
+    }
+
+    .cart-header-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid #143326;
+    }
+
+    .cart-page-title {
+      font-size: clamp(1.65rem, 3.5vw, 2.25rem);
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .cart-count-pill {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      padding: 0.25rem 0.7rem;
+      border-radius: 9999px;
+      background: rgba(0, 229, 153, 0.14);
+      border: 1px solid rgba(0, 229, 153, 0.35);
+      color: #00e599;
+    }
+
+    .cart-layout-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    .cart-card {
+      background: #061811;
+      border: 1px solid #1a3c2f;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      margin-bottom: 1.5rem;
+    }
+
+    .cart-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid #143326;
+      flex-wrap: wrap;
+    }
+
+    .cart-card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .cart-item-row {
+      background: #04120c;
+      border: 1px solid #163a2b;
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    .cart-item-row.active-checkout {
+      border-color: rgba(0, 229, 153, 0.45);
+      box-shadow: inset 0 1px 0 rgba(0, 229, 153, 0.12);
+    }
+
+    .cart-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .cart-domain-name {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      word-break: break-all;
+      margin-bottom: 0.35rem;
+    }
+
+    .cart-item-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .cart-badge-avail {
+      font-size: 0.65rem;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: #00e599;
+      background: rgba(0, 229, 153, 0.12);
+      border: 1px solid rgba(0, 229, 153, 0.32);
+      padding: 2px 8px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+    }
+
+    .cart-badge-icann {
+      font-size: 0.65rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #ffd43b;
+      background: rgba(255, 212, 59, 0.1);
+      border: 1px solid rgba(255, 212, 59, 0.28);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .cart-item-price-col {
+      text-align: right;
+    }
+
+    .cart-item-price {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #ffd43b;
+      font-family: var(--font-mono);
+      line-height: 1.1;
+    }
+
+    .cart-item-renew {
+      font-size: 0.74rem;
+      color: #9cb1a6;
+      font-family: var(--font-mono);
+      margin-top: 0.25rem;
+    }
+
+    .cart-item-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid #122c21;
+    }
+
+    .term-select {
+      background: #061811;
+      border: 1px solid #1a3c2f;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .remove-item-btn {
+      background: rgba(248, 113, 113, 0.08);
+      border: 1px solid rgba(248, 113, 113, 0.25);
+      color: #f87171;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .remove-item-btn:hover {
+      background: rgba(248, 113, 113, 0.18);
+    }
+
+    .included-perks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .perk-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: #c5d4cc;
+      background: #03100b;
+      border: 1px solid #112a1f;
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+    }
+
+    .perk-check {
+      color: #00e599;
+      font-weight: 900;
+    }
+
+    .add-another-bar {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid #143326;
+    }
+
+    .add-another-input {
+      flex: 1;
+      min-width: 0;
+      background: #03100b;
+      border: 1px solid #173a2c;
+      border-radius: 8px;
+      padding: 0.6rem 0.85rem;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .add-another-input:focus {
+      border-color: #00e599;
+    }
+
+    /* Sticky Order Summary */
+    .summary-card {
+      position: sticky;
+      top: 90px;
+      background: linear-gradient(180deg, rgba(0, 229, 153, 0.06) 0%, #061811 100%);
+      border: 1px solid #1e4b39;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(0, 229, 153, 0.15);
+    }
+
+    .summary-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.86rem;
+      color: #9cb1a6;
+      margin-bottom: 0.75rem;
+    }
+
+    .summary-line strong {
+      color: #ffffff;
+      font-family: var(--font-mono);
+    }
+
+    .summary-divider {
+      height: 1px;
+      background: #16382a;
+      margin: 1rem 0;
+    }
+
+    .summary-total-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .summary-total-label {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .summary-total-val {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #ffd43b;
+      font-family: var(--font-mono);
+    }
+
+    .renewal-transparency-box {
+      background: #03100b;
+      border: 1px solid #143326;
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin-top: 1rem;
+      font-size: 0.78rem;
+      color: #9cb1a6;
+      line-height: 1.5;
+    }
+
+    /* Checkout Form Grids */
+    .reg-step-progress {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #143326;
+      gap: 0.4rem;
+    }
+
+    .reg-step-divider {
+      flex: 1;
+      height: 1px;
+      background: #1c3b2e;
+      margin: 0 0.5rem;
+    }
+
+    .reg-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .reg-grid-2-wide {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .reg-grid-3 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .reg-summary-grid {
+      background: #04140e;
+      border: 1px solid #143326;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      text-align: left;
+      font-size: 0.8rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .reg-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #143326;
+    }
+
+    .reg-modal-actions.space-between {
+      justify-content: space-between;
+    }
+
+    .empty-cart-box {
+      text-align: center;
+      padding: 3.5rem 1.5rem;
+      background: #061811;
+      border: 1px solid #1a3c2f;
+      border-radius: 16px;
+      max-width: 640px;
+      margin: 2rem auto;
+    }
+
+    @media (max-width: 960px) {
+      .cart-layout-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-card {
+        position: static;
+        order: -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .cart-page-section {
+        padding: 1.25rem 0 3rem;
+      }
+
+      .cart-card,
+      .summary-card {
+        padding: 1.15rem 1rem;
+      }
+
+      .included-perks-grid,
+      .reg-grid-2,
+      .reg-grid-2-wide,
+      .reg-grid-3,
+      .reg-summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cart-item-price-col {
+        text-align: left;
+      }
+
+      .add-another-bar {
+        flex-direction: column;
+      }
+
+      .reg-step-progress {
+        font-size: 0.72rem;
+      }
+
+      .reg-step-divider {
+        margin: 0 0.25rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+
+      .reg-modal-actions,
+      .reg-modal-actions.space-between {
+        flex-direction: column-reverse;
+      }
+
+      .reg-modal-actions .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .footer-sublinks {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navigation -->
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-glyph">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+            <polyline points="4 17 9 7 12 13 15 7 20 17" />
+          </svg>
+        </span>
+        <span>WebNavi</span>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="/" class="nav-link">Home</a></li>
+          <li><a href="/#how-it-works" class="nav-link">How It Works</a></li>
+          <li class="nav-item-dropdown">
+            <a href="/#the-math" class="nav-link nav-dropdown-trigger" id="pricingDropdownTrigger" aria-haspopup="true" aria-expanded="false">
+              <span>Pricing</span>
+              <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </a>
+            <div class="nav-dropdown-menu" aria-labelledby="pricingDropdownTrigger">
+              <a href="/domains" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                  </svg>
+                  <span class="pricing-item-name">Domain</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+
+              <a href="/hosting" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
+                  </svg>
+                  <span class="pricing-item-name">Hosting</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+
+              <a href="/website" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                  </svg>
+                  <span class="pricing-item-name">Websites</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+
+              <a href="/seo" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
+                  </svg>
+                  <span class="pricing-item-name">SEO / GEO / AEO</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+
+              <a href="/videos" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                  </svg>
+                  <span class="pricing-item-name">Brand / Promotional Videos</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+            </div>
+          </li>
+          <li><a href="/#builder" class="nav-link">The Builder</a></li>
+          <li><a href="/#founder-note" class="nav-link">Founder Note</a></li>
+          <li><a href="/contact" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <!-- Interactive Flag Switcher -->
+        <button type="button" id="navbarCurrencyToggle" class="currency-toggle-btn flag-only-btn"
+          title="Toggle Country / Currency">
+          <span class="flag" id="navFlag">
+            <svg class="flag-icon" width="22" height="15" viewBox="0 0 640 480" style="border-radius:2px; vertical-align:middle; display:inline-block; flex-shrink:0;" aria-label="India Flag"><path fill="#FF9933" d="M0 0h640v160H0z"/><path fill="#FFFFFF" d="M0 160h640v160H0z"/><path fill="#128807" d="M0 320h640v160H0z"/><g transform="translate(320 240)"><circle r="40" fill="none" stroke="#000080" stroke-width="5"/><circle r="8" fill="#000080"/><g stroke="#000080" stroke-width="2"><line x1="0" y1="-40" x2="0" y2="40"/><line x1="-40" y1="0" x2="40" y2="0"/><line x1="-28.28" y1="-28.28" x2="28.28" y2="28.28"/><line x1="-28.28" y1="28.28" x2="28.28" y2="-28.28"/><line x1="-36.95" y1="-15.3" x2="36.95" y2="15.3"/><line x1="-36.95" y1="15.3" x2="36.95" y2="-36.95"/><line x1="-15.3" y1="-36.95" x2="15.3" y2="36.95"/><line x1="-15.3" y1="36.95" x2="15.3" y2="-36.95"/><line x1="-39.23" y1="-7.8" x2="39.23" y2="7.8"/><line x1="-39.23" y1="7.8" x2="39.23" y2="-7.8"/><line x1="-7.8" y1="-39.23" x2="7.8" y2="39.23"/><line x1="-7.8" y1="39.23" x2="7.8" y2="-39.23"/><line x1="-33.26" y1="-22.25" x2="33.26" y2="22.25"/><line x1="-33.26" y1="22.25" x2="33.26" y2="-22.25"/><line x1="-22.25" y1="-33.26" x2="22.25" y2="33.26"/><line x1="-22.25" y1="33.26" x2="22.25" y2="-33.26"/></g></g></svg>
+          </span>
+          <span class="code" id="navCurrencyCode" style="display:none;"></span>
+        </button>
+
+        <a href="/login" class="nav-link" id="navCustomerLink" style="font-size:0.85rem; font-weight:600; text-decoration:none; color:#d7e0db; margin-right:0.25rem;">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="cart-page-section">
+    <div class="container">
+      <div class="cart-breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href="/domains">Domains</a>
+        <span>/</span>
+        <span style="color:#ffffff;">Cart &amp; Checkout</span>
+      </div>
+
+      <div class="cart-header-row">
+        <div>
+          <h1 class="cart-page-title">
+            <span>Domain Cart &amp; Checkout</span>
+            <span class="cart-count-pill" id="cartHeaderCount">0 Items</span>
+          </h1>
+          <p style="color:#7b9489; font-size:0.9rem; margin:0.4rem 0 0 0;">
+            Direct ICANN registration via HostyIndia gateway with transparent renewal rates and Cloudflare DNS.
+          </p>
+        </div>
+        <a href="/" class="btn btn-dark" style="padding:0.65rem 1.15rem; font-size:0.85rem;">
+          &larr; Search More Domains
+        </a>
+      </div>
+
+      <!-- Empty Cart View -->
+      <div id="emptyCartSection" class="empty-cart-box" style="display:none;">
+        <div style="font-size:2.5rem; margin-bottom:0.75rem;">🛒</div>
+        <h2 style="color:#ffffff; font-size:1.45rem; font-weight:800; margin:0 0 0.5rem 0;">Your domain cart is empty
+        </h2>
+        <p style="color:#9cb1a6; font-size:0.9rem; max-width:440px; margin:0 auto 1.5rem; line-height:1.5;">
+          Search for your `.com`, `.in`, or other domain extensions to inspect live pricing and lock your domain.
+        </p>
+        <div style="display:flex; gap:0.6rem; max-width:420px; margin:0 auto 1.25rem; flex-wrap:wrap;">
+          <input type="text" id="emptyCartDomainInput" class="add-another-input" placeholder="e.g. mybusiness.com"
+            autocomplete="off">
+          <button type="button" id="emptyCartAddBtn" class="btn btn-yellow" style="padding:0.65rem 1.2rem;">Check &amp;
+            Add</button>
+        </div>
+        <a href="/" style="color:#00e599; font-size:0.82rem; font-family:var(--font-mono); text-decoration:none;">
+          Or return to Domain Search &rarr;
+        </a>
+      </div>
+
+      <!-- Active Cart & Checkout Grid -->
+      <div id="activeCartGrid" class="cart-layout-grid" style="display:none;">
+        <!-- LEFT COLUMN: Cart Items + Checkout Steps -->
+        <div>
+          <!-- Cart Items Card -->
+          <div class="cart-card">
+            <div class="cart-card-header">
+              <h2 class="cart-card-title">
+                <span>🛒 Selected Domain(s)</span>
+              </h2>
+              <span style="font-size:0.74rem; color:#00e599; font-family:var(--font-mono);">● Live Gateway
+                Pricing</span>
+            </div>
+
+            <div id="cartItemsContainer"></div>
+
+            <!-- Included Features -->
+            <div class="included-perks-grid">
+              <div class="perk-pill"><span class="perk-check">✓</span><span>Cloudflare Authoritative DNS</span></div>
+              <div class="perk-pill"><span class="perk-check">✓</span><span>Free Email Routing Ready</span></div>
+              <div class="perk-pill"><span class="perk-check">✓</span><span>Registrar Lock &amp; EPP Control</span>
+              </div>
+              <div class="perk-pill"><span class="perk-check">✓</span><span>Instant Official PDF Invoice</span></div>
+            </div>
+
+            <!-- Add Another Domain -->
+            <div class="add-another-bar">
+              <input type="text" id="addAnotherDomainInput" class="add-another-input"
+                placeholder="Add another domain (e.g. mybrand.in)" autocomplete="off">
+              <button type="button" id="addAnotherDomainBtn" class="btn btn-dark"
+                style="padding:0.6rem 1.1rem; font-size:0.82rem; white-space:nowrap;">
+                + Add Domain
+              </button>
+            </div>
+            <div id="addAnotherMsg" style="font-size:0.76rem; margin-top:0.5rem; display:none;"></div>
+          </div>
+
+          <!-- Checkout Flow Card -->
+          <div class="cart-card" id="checkoutFlowCard">
+            <div class="cart-card-header">
+              <h2 class="cart-card-title">
+                <span>🔐 Registrant &amp; Order Checkout</span>
+              </h2>
+              <span id="checkoutActiveDomainBadge"
+                style="font-size:0.75rem; color:#ffd43b; font-family:var(--font-mono); font-weight:700;">—</span>
+            </div>
+
+            <!-- Step Progress Indicator -->
+            <div class="reg-step-progress">
+              <div id="stepTab1"
+                style="display:flex; align-items:center; gap:0.4rem; font-size:0.8rem; font-weight:700; color:#ffd43b;">
+                <span
+                  style="width:20px; height:20px; border-radius:50%; background:#ffd43b; color:#03140e; display:inline-flex; align-items:center; justify-content:center; font-size:0.75rem; flex-shrink:0;">1</span>
+                <span>Registrant Info</span>
+              </div>
+              <div class="reg-step-divider"></div>
+              <div id="stepTab2"
+                style="display:flex; align-items:center; gap:0.4rem; font-size:0.8rem; font-weight:700; color:#5d756b;">
+                <span
+                  style="width:20px; height:20px; border-radius:50%; background:#132d22; color:#7b9489; display:inline-flex; align-items:center; justify-content:center; font-size:0.75rem; flex-shrink:0;">2</span>
+                <span>Order Review</span>
+              </div>
+              <div class="reg-step-divider"></div>
+              <div id="stepTab3"
+                style="display:flex; align-items:center; gap:0.4rem; font-size:0.8rem; font-weight:700; color:#5d756b;">
+                <span
+                  style="width:20px; height:20px; border-radius:50%; background:#132d22; color:#7b9489; display:inline-flex; align-items:center; justify-content:center; font-size:0.75rem; flex-shrink:0;">3</span>
+                <span>Confirmation</span>
+              </div>
+            </div>
+
+            <!-- Alert Box -->
+            <div id="cartAlertBox"
+              style="display:none; padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 1.25rem; font-size: 0.82rem; line-height: 1.45;">
+            </div>
+
+            <!-- STEP 1: Registrant Form -->
+            <div id="regStep1">
+              <p style="font-size: 0.82rem; color: #9cb1a6; margin-bottom: 1.25rem;">
+                ICANN requires valid legal registrant contact details to register any domain name. Registered securely
+                via HostyIndia.
+              </p>
+
+              <form id="cartRegistrantForm">
+                <div
+                  style="font-size: 0.72rem; font-family: var(--font-mono); color: #ffd43b; text-transform: uppercase; font-weight: 700; margin-bottom: 0.6rem;">
+                  1. Personal &amp; Contact Information
+                </div>
+                <div class="reg-grid-2">
+                  <div>
+                    <label style="display:block; font-size:0.75rem; color:#9cb1a6; margin-bottom:4px;">First Name
+                      *</label>
+                    <input type="text" id="regFirstName" required class="search-input" placeholder="e.g. Vikram"
+                      style="width:100%; box-sizing:border-box;">
+                  </div>
+                  <div>
+                    <label style="display:block; font-size:0.75rem; color:#9cb1a6; margin-bottom:4px;">Last Name
+                      *</label>
+                    <input type="text" id="regLastName" required class="search-input" placeholder="e.g. Malhotra"
+                      style="width:100%; box-sizing:border-box;">
+                  </div>
+                </div>
+
+                <div class="reg-grid-2-wide">
+                  <div>
+                    <label style="display:block; font-size:0.75rem; color:#9cb1a6; margin-bottom:4px;">Email (For ICANN
+                      Auth Codes) *</label>
+                    <input type="email" id="regEmail" required class="search-input"
+                      placeholder="vikram@theartisanspice.com" style="width:100%; box-sizing:border-box;">
+                  </div>
+                  <div>
+                    <label style="display:block; font-size:0.75rem; color:#9cb1a6; margin-bottom:4px;">Phone (with
+                      country code) *</label>
+                    <input type="tel" id="regPhone" required class="search-input" placeholder="+91 9876543210"
+                      style="width:100%; box-sizing:border-box;">
+                  </div>
+                </div>
+
+                <div
+                  style="font-size: 0.72rem; font-family: var(--font-mono); color: #ffd43b; text-transform: uppercase; font-weight: 700; margin: 1.25rem 0 0.6rem 0;">
+                  2. Physical Address (ICANN Compliance)
+                </div>
+                <div style="margin-bottom: 0.75rem;">
+                  <label style="display:block; font-size:0.75rem; color:#9cb1a6; margin-bottom:4px;">Street Address
+                    *</label>
+                  <input type="text" id="regAddress" required class="search-input" placeholder="42 Artisan Market Lane"
+                    style="width:100%; box-sizing:border-box;">
+                </div>
+
+                <div class="reg-grid-3">
+                  <div>
+                    <label style="display:block; font-size:0.75rem; color:#9cb1a6; margin-bottom:4px;">City *</label>
+                    <input type="text" id="regCity" required class="search-input" placeholder="Hyderabad"
+                      style="width:100%; box-sizing:border-box;">
+                  </div>
+                  <div>
+                    <label style="display:block; font-size:0.75rem; color:#9cb1a6; margin-bottom:4px;">State *</label>
+                    <input type="text" id="regState" required class="search-input" placeholder="Telangana"
+                      style="width:100%; box-sizing:border-box;">
+                  </div>
+                  <div>
+                    <label style="display:block; font-size:0.75rem; color:#9cb1a6; margin-bottom:4px;">PIN / Postal Code
+                      *</label>
+                    <input type="text" id="regPostalCode" required class="search-input" placeholder="500001"
+                      style="width:100%; box-sizing:border-box;">
+                  </div>
+                </div>
+
+                <!-- WebNavi Customer Account -->
+                <div id="accountCreationSection"
+                  style="margin-top: 1rem; border-top: 1px solid #143326; padding-top: 1rem;">
+                  <div
+                    style="font-size: 0.72rem; font-family: var(--font-mono); color: #ffd43b; text-transform: uppercase; font-weight: 700; margin-bottom: 0.6rem;">
+                    3. WebNavi Customer Account
+                  </div>
+                  <div id="checkoutLoggedInNotice"
+                    style="display:none; background:rgba(0,229,153,0.1); border:1px solid rgba(0,229,153,0.3); border-radius:6px; padding:0.6rem 0.8rem; font-size:0.8rem; color:#a3e635; margin-bottom:0.75rem;">
+                    <span id="checkoutLoggedInText">Signed in</span>
+                  </div>
+                  <div id="checkoutPasswordGroup">
+                    <p style="font-size: 0.78rem; color: #8ba396; margin-bottom: 0.6rem;">
+                      Create a password to access your customer dashboard, DNS management, and invoices.
+                    </p>
+                    <div class="reg-grid-2">
+                      <div>
+                        <label style="display:block; font-size:0.75rem; color:#9cb1a6; margin-bottom:4px;">Account
+                          Password *</label>
+                        <input type="password" id="regAccountPassword" class="search-input"
+                          placeholder="Min. 8 characters" minlength="8" autocomplete="new-password"
+                          style="width:100%; box-sizing:border-box;">
+                      </div>
+                      <div>
+                        <label style="display:block; font-size:0.75rem; color:#9cb1a6; margin-bottom:4px;">Confirm
+                          Password *</label>
+                        <input type="password" id="regConfirmPassword" class="search-input"
+                          placeholder="Repeat password" minlength="8" autocomplete="new-password"
+                          style="width:100%; box-sizing:border-box;">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="reg-modal-actions">
+                  <button type="submit" class="btn btn-yellow" style="padding: 0.75rem 1.6rem; font-size:0.95rem;">
+                    Continue to Order Review &rarr;
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- STEP 2: Review & Confirm -->
+            <div id="regStep2" style="display:none;">
+              <div
+                style="background:#020b08; border:1px solid #163629; border-radius:10px; padding:1.25rem; margin-bottom:1.25rem;">
+                <div
+                  style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.75rem;">
+                  <div>
+                    <span
+                      style="font-size:0.7rem; color:#7b9489; text-transform:uppercase; font-family:var(--font-mono);">Domain
+                      Being Registered</span>
+                    <div id="reviewDomainTitle"
+                      style="font-size:1.25rem; font-weight:800; color:#ffd43b; font-family:var(--font-mono); margin-top:2px;">
+                      —</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <span
+                      style="font-size:0.7rem; color:#7b9489; text-transform:uppercase; font-family:var(--font-mono);">Total
+                      Due</span>
+                    <div id="reviewPriceTotal"
+                      style="font-size:1.25rem; font-weight:800; color:#00e599; font-family:var(--font-mono); margin-top:2px;">
+                      —</div>
+                  </div>
+                </div>
+
+                <div
+                  style="font-size:0.75rem; color:#7b9489; border-top:1px solid #122b20; padding-top:0.75rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+                  <span id="reviewTermText">Term: 1 Year</span>
+                  <span id="reviewRenewRate">Renewal: ₹1,349/yr</span>
+                  <span>ICANN Compliance Fee: Included</span>
+                </div>
+              </div>
+
+              <div
+                style="background:#04140e; border:1px solid #122b20; border-radius:10px; padding:1rem; margin-bottom:1.25rem; font-size:0.8rem;">
+                <div
+                  style="font-size:0.7rem; color:#ffd43b; font-family:var(--font-mono); font-weight:700; text-transform:uppercase; margin-bottom:0.5rem;">
+                  Registrant Contact Details
+                </div>
+                <div id="reviewRegistrantText" style="color:#9cb1a6; line-height:1.5;">—</div>
+              </div>
+
+              <label
+                style="display:flex; align-items:flex-start; gap:0.6rem; font-size:0.8rem; color:#c5d4cc; cursor:pointer; background:#03100b; border:1px solid #143326; padding:0.85rem; border-radius:8px;">
+                <input type="checkbox" id="confirmAccuracyCheckbox" style="margin-top:2px; accent-color:#00e599;">
+                <span>I confirm the registrant details above are accurate for ICANN registration and understand the
+                  stated renewal rate.</span>
+              </label>
+
+              <div class="reg-modal-actions space-between">
+                <button type="button" id="btnBackToStep1" class="btn btn-dark" style="padding: 0.7rem 1.2rem;">&larr;
+                  Edit Details</button>
+                <button type="button" id="btnExecuteCheckout" class="btn btn-yellow" style="padding: 0.75rem 1.6rem;">
+                  <span>Confirm &amp; Register Domain</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 3: Confirmation -->
+            <div id="regStep3" style="display:none; text-align:center; padding: 1rem 0;">
+              <div
+                style="width:56px; height:56px; border-radius:50%; background:rgba(0,229,153,0.15); border:2px solid #00e599; color:#00e599; display:inline-flex; align-items:center; justify-content:center; font-size:1.8rem; margin-bottom:1rem;">
+                ✓
+              </div>
+              <h3 style="font-size:1.35rem; color:#ffffff; font-weight:800; margin:0 0 0.5rem 0;">Domain Successfully
+                Registered!</h3>
+              <p style="color:#9cb1a6; font-size:0.85rem; max-width:440px; margin:0 auto 1.5rem; line-height:1.5;">
+                Your domain <strong id="confDomainName" style="color:#ffd43b;">—</strong> is registered via the ICANN
+                gateway.
+              </p>
+
+              <div class="reg-summary-grid">
+                <div>
+                  <span style="color:#7b9489; font-size:0.7rem; font-family:var(--font-mono);">INTERNAL ORDER ID</span>
+                  <div id="confOrderId"
+                    style="font-weight:700; color:#ffd43b; font-family:var(--font-mono); margin-top:2px;">—</div>
+                </div>
+                <div>
+                  <span style="color:#7b9489; font-size:0.7rem; font-family:var(--font-mono);">REGISTRAR
+                    REFERENCE</span>
+                  <div id="confRegistrarRef"
+                    style="font-weight:700; color:#00e599; font-family:var(--font-mono); margin-top:2px;">—</div>
+                </div>
+                <div>
+                  <span style="color:#7b9489; font-size:0.7rem; font-family:var(--font-mono);">EXPIRATION DATE</span>
+                  <div id="confExpiryDate"
+                    style="font-weight:700; color:#ffffff; font-family:var(--font-mono); margin-top:2px;">—</div>
+                </div>
+                <div>
+                  <span style="color:#7b9489; font-size:0.7rem; font-family:var(--font-mono);">NAMESERVER ROUTING</span>
+                  <div id="confCloudflareNs"
+                    style="font-weight:700; color:#00e599; font-family:var(--font-mono); margin-top:2px;">Cloudflare
+                    Active</div>
+                </div>
+              </div>
+
+              <div class="reg-modal-actions" style="justify-content:center; border-top:none; margin-top:0.5rem;">
+                <a href="#" id="confInvoiceLink" target="_blank" class="btn btn-dark"
+                  style="padding:0.7rem 1.25rem; font-size:0.85rem;">
+                  Download Official Invoice (PDF)
+                </a>
+                <a href="/dns-manager" class="btn btn-yellow" style="padding:0.7rem 1.4rem; font-size:0.85rem;">
+                  Open DNS Manager &rarr;
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Sticky Order Summary -->
+        <aside class="summary-card">
+          <h2
+            style="font-size:1.1rem; font-weight:800; color:#ffffff; margin:0 0 1.15rem 0; display:flex; align-items:center; justify-content:space-between;">
+            <span>Order Summary</span>
+            <span style="font-size:0.72rem; color:#00e599; font-family:var(--font-mono);" id="summaryCurrencyTag">INR
+              (₹)</span>
+          </h2>
+
+          <div id="summaryLineItems"></div>
+
+          <div class="summary-line">
+            <span>ICANN Compliance Fee</span>
+            <strong style="color:#00e599;">Included</strong>
+          </div>
+          <div class="summary-line">
+            <span>Cloudflare DNS &amp; SSL Routing</span>
+            <strong style="color:#00e599;">Free</strong>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-total-row">
+            <span class="summary-total-label">Total Due Today</span>
+            <span class="summary-total-val" id="summaryTotalAmount">₹999</span>
+          </div>
+
+          <div class="renewal-transparency-box" id="summaryRenewalBox">
+            <strong style="color:#ffffff;">Renewal Transparency:</strong><br>
+            Next year renewal at <span id="summaryRenewalRate"
+              style="color:#ffd43b; font-family:var(--font-mono); font-weight:700;">₹1,349/yr</span>. Zero hidden hikes.
+          </div>
+
+          <div
+            style="margin-top:1rem; display:flex; flex-direction:column; gap:0.45rem; font-size:0.75rem; color:#7b9489; font-family:var(--font-mono);">
+            <div>🔒 256-bit Encrypted Checkout</div>
+            <div>⚡ Direct HostyIndia ICANN Gateway</div>
+            <div>📄 Instant PDF Tax Invoice</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top-grid">
+        <a href="/" class="brand">
+          <span class="brand-glyph">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+              <polyline points="4 17 9 7 12 13 15 7 20 17" />
+            </svg>
+          </span>
+          <span>WebNavi</span>
+        </a>
+
+        <div class="system-status-indicator">
+          <span class="pulse-dot"></span>
+          <span>DNS Core: 100% Uptime • TLS Registry: Live</span>
+        </div>
+
+        <div class="footer-sublinks">
+          <a href="/domains" class="footer-sublink">Domain Registry</a>
+          <a href="/cart" class="footer-sublink">Domain Cart</a>
+          <a href="/dns-manager" class="footer-sublink">DNS Manager</a>
+          <a href="/privacy" class="footer-sublink">Privacy Policy</a>
+          <a href="/terms" class="footer-sublink">Terms of Service</a>
+          <a href="/refund-policy" class="footer-sublink">No Refund Policy</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom-row">
+        <div>Independent infrastructure powered by WebNavi Engine. Non-custodial registrar protocol.</div>
+        <div><span style="color: var(--text-dim);">&copy; 2026 WebNavi</span></div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/privacy-consent.js"></script>
+  <script src="/js/mobile-nav.js"></script>
+  <script>
+    (function () {
+      const CART_KEY = "webnavi_domain_cart";
+      let cartItems = [];
+      let activeDomain = null;
+      let isCustomerLoggedIn = false;
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getCurrency() {
+        return window.currentCurrency || localStorage.getItem("webnavi_currency") || "INR";
+      }
+
+      function formatMoney(inrVal) {
+        const curr = getCurrency();
+        const num = Number(inrVal || 0);
+        if (curr === "USD") {
+          return `$${(num / 98).toFixed(2)}`;
+        }
+        return `₹${Math.round(num).toLocaleString("en-IN")}`;
+      }
+
+      function loadCart() {
+        try {
+          const raw = localStorage.getItem(CART_KEY);
+          cartItems = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(cartItems)) cartItems = [];
+        } catch {
+          cartItems = [];
+        }
+      }
+
+      function saveCart() {
+        localStorage.setItem(CART_KEY, JSON.stringify(cartItems));
+      }
+
+      async function fetchDomainQuote(domain) {
+        const clean = domain.trim().toLowerCase();
+        let regPrice = 999;
+        let renewPrice = 1349;
+        let isAvailable = true;
+
+        try {
+          const res = await fetch("/api/orders/quote", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ domain: clean })
+          });
+          const q = await res.json();
+          if (res.ok && q && q.success) {
+            regPrice = Number(q.reg_price || 999);
+            renewPrice = Number(q.renew_price || 1349);
+            return { domain: clean, price: regPrice, renew_price: renewPrice, years: 1, is_available: true };
+          }
+        } catch { }
+
+        try {
+          const res2 = await fetch("/api/domains/check", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ domain: clean })
+          });
+          const d = await res2.json();
+          if (res2.ok && d && d.success) {
+            return {
+              domain: d.domain || clean,
+              price: Number(d.price || 999),
+              renew_price: Number(d.renew_price || 1349),
+              years: 1,
+              is_available: d.is_available !== false
+            };
+          }
+        } catch { }
+
+        return { domain: clean, price: regPrice, renew_price: renewPrice, years: 1, is_available: isAvailable };
+      }
+
+      async function addDomainToCart(rawDomain) {
+        let clean = (rawDomain || "").trim().toLowerCase();
+        if (!clean) return null;
+        if (!clean.includes(".")) clean += ".com";
+
+        const existing = cartItems.find(i => i.domain === clean);
+        if (existing) {
+          activeDomain = existing.domain;
+          // Refresh live quote
+          const fresh = await fetchDomainQuote(clean);
+          existing.price = fresh.price;
+          existing.renew_price = fresh.renew_price;
+          existing.is_available = fresh.is_available;
+          saveCart();
+          return existing;
+        }
+
+        const quoted = await fetchDomainQuote(clean);
+        cartItems.push(quoted);
+        activeDomain = quoted.domain;
+        saveCart();
+        return quoted;
+      }
+
+      function getItemTotal(item) {
+        const yrs = Number(item.years || 1);
+        if (yrs <= 1) return Number(item.price || 999);
+        return Number(item.price || 999) + (yrs - 1) * Number(item.renew_price || 1349);
+      }
+
+      function renderCart() {
+        const emptyBox = document.getElementById("emptyCartSection");
+        const activeGrid = document.getElementById("activeCartGrid");
+        const countPill = document.getElementById("cartHeaderCount");
+        const itemsContainer = document.getElementById("cartItemsContainer");
+        const summaryLines = document.getElementById("summaryLineItems");
+        const summaryTotal = document.getElementById("summaryTotalAmount");
+        const summaryRenew = document.getElementById("summaryRenewalRate");
+        const summaryCurrTag = document.getElementById("summaryCurrencyTag");
+        const activeBadge = document.getElementById("checkoutActiveDomainBadge");
+
+        const count = cartItems.length;
+        countPill.textContent = `${count} ${count === 1 ? "Item" : "Items"}`;
+
+        if (count === 0) {
+          emptyBox.style.display = "block";
+          activeGrid.style.display = "none";
+          return;
+        }
+
+        emptyBox.style.display = "none";
+        activeGrid.style.display = "grid";
+
+        if (!activeDomain || !cartItems.some(i => i.domain === activeDomain)) {
+          activeDomain = cartItems[0].domain;
+        }
+
+        if (activeBadge) activeBadge.textContent = activeDomain;
+        if (summaryCurrTag) summaryCurrTag.textContent = getCurrency() === "USD" ? "USD ($)" : "INR (₹)";
+
+        itemsContainer.innerHTML = cartItems.map((item, idx) => {
+          const itemTotal = getItemTotal(item);
+          const isSelected = item.domain === activeDomain;
+          return `
+            <div class="cart-item-row ${isSelected ? "active-checkout" : ""}" data-domain="${escapeHtml(item.domain)}">
+              <div class="cart-item-top">
+                <div>
+                  <div class="cart-domain-name">${escapeHtml(item.domain)}</div>
+                  <div class="cart-item-badges">
+                    <span class="cart-badge-avail">${item.is_available !== false ? "● Available" : "Check Availability"}</span>
+                    <span class="cart-badge-icann">ICANN Direct</span>
+                    ${isSelected ? '<span style="font-size:0.65rem;color:#00e599;font-family:var(--font-mono);font-weight:700;">Active for Checkout</span>' : ""}
+                  </div>
+                </div>
+                <div class="cart-item-price-col">
+                  <div class="cart-item-price">${formatMoney(itemTotal)}</div>
+                  <div class="cart-item-renew">1st Yr: ${formatMoney(item.price)} &bull; Renews ${formatMoney(item.renew_price)}/yr</div>
+                </div>
+              </div>
+              <div class="cart-item-controls">
+                <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+                  <label style="font-size:0.75rem;color:#9cb1a6;font-family:var(--font-mono);">Term:</label>
+                  <select class="term-select" data-idx="${idx}">
+                    <option value="1" ${Number(item.years) === 1 ? "selected" : ""}>1 Year</option>
+                    <option value="2" ${Number(item.years) === 2 ? "selected" : ""}>2 Years</option>
+                    <option value="3" ${Number(item.years) === 3 ? "selected" : ""}>3 Years</option>
+                  </select>
+                  ${!isSelected ? `<button type="button" class="btn btn-dark select-checkout-btn" data-domain="${escapeHtml(item.domain)}" style="padding:0.4rem 0.75rem;font-size:0.75rem;">Checkout This</button>` : ""}
+                </div>
+                <button type="button" class="remove-item-btn" data-idx="${idx}">Remove</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        let grandTotal = 0;
+        let totalRenew = 0;
+        summaryLines.innerHTML = cartItems.map(item => {
+          const t = getItemTotal(item);
+          grandTotal += t;
+          totalRenew += Number(item.renew_price || 1349);
+          return `
+            <div class="summary-line">
+              <span>${escapeHtml(item.domain)} (${item.years || 1} Yr)</span>
+              <strong>${formatMoney(t)}</strong>
+            </div>
+          `;
+        }).join("");
+
+        summaryTotal.textContent = formatMoney(grandTotal);
+        summaryRenew.textContent = `${formatMoney(totalRenew)}/yr`;
+
+        // Bind term select, remove, select-for-checkout
+        itemsContainer.querySelectorAll(".term-select").forEach(sel => {
+          sel.addEventListener("change", (e) => {
+            const idx = Number(e.target.getAttribute("data-idx"));
+            if (cartItems[idx]) {
+              cartItems[idx].years = Number(e.target.value) || 1;
+              saveCart();
+              renderCart();
+            }
+          });
+        });
+
+        itemsContainer.querySelectorAll(".remove-item-btn").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            const idx = Number(e.target.getAttribute("data-idx"));
+            cartItems.splice(idx, 1);
+            saveCart();
+            renderCart();
+          });
+        });
+
+        itemsContainer.querySelectorAll(".select-checkout-btn").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            activeDomain = e.target.getAttribute("data-domain");
+            renderCart();
+          });
+        });
+      }
+
+      function showAlert(msg, isError = true) {
+        const box = document.getElementById("cartAlertBox");
+        if (!box) return;
+        box.style.display = "block";
+        box.style.background = isError ? "rgba(248, 113, 113, 0.15)" : "rgba(0, 229, 153, 0.12)";
+        box.style.color = isError ? "#f87171" : "#00e599";
+        box.style.border = isError ? "1px solid rgba(248, 113, 113, 0.4)" : "1px solid rgba(0, 229, 153, 0.4)";
+        box.innerHTML = msg;
+      }
+
+      function setStep(stepNum) {
+        const s1 = document.getElementById("regStep1");
+        const s2 = document.getElementById("regStep2");
+        const s3 = document.getElementById("regStep3");
+        if (s1) s1.style.display = stepNum === 1 ? "block" : "none";
+        if (s2) s2.style.display = stepNum === 2 ? "block" : "none";
+        if (s3) s3.style.display = stepNum === 3 ? "block" : "none";
+
+        const tabs = [1, 2, 3].map(n => document.getElementById(`stepTab${n}`));
+        tabs.forEach((tab, idx) => {
+          if (!tab) return;
+          const n = idx + 1;
+          const badge = tab.querySelector("span");
+          if (n < stepNum) {
+            tab.style.color = "#00e599";
+            if (badge) { badge.style.background = "rgba(0,229,153,0.15)"; badge.style.color = "#00e599"; }
+          } else if (n === stepNum) {
+            tab.style.color = stepNum === 3 ? "#00e599" : "#ffd43b";
+            if (badge) {
+              badge.style.background = stepNum === 3 ? "#00e599" : "#ffd43b";
+              badge.style.color = "#03140e";
+            }
+          } else {
+            tab.style.color = "#5d756b";
+            if (badge) { badge.style.background = "#132d22"; badge.style.color = "#7b9489"; }
+          }
+        });
+      }
+
+      async function checkCustomerSession() {
+        try {
+          const res = await fetch("/api/customer/me");
+          const data = await res.json();
+          const pwdGroup = document.getElementById("checkoutPasswordGroup");
+          const notice = document.getElementById("checkoutLoggedInNotice");
+          const noticeText = document.getElementById("checkoutLoggedInText");
+          if (res.ok && data && data.authenticated && data.customer) {
+            isCustomerLoggedIn = true;
+            if (pwdGroup) pwdGroup.style.display = "none";
+            if (notice) notice.style.display = "block";
+            if (noticeText) noticeText.textContent = `Signed in as ${data.customer.email} — order will be linked to your dashboard.`;
+            const emailEl = document.getElementById("regEmail");
+            if (emailEl && !emailEl.value) emailEl.value = data.customer.email || "";
+          }
+        } catch { }
+      }
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        loadCart();
+
+        // Check URL ?domain= parameter and render immediately without waiting for network
+        const params = new URLSearchParams(window.location.search);
+        const queryDomain = params.get("domain");
+        if (queryDomain) {
+          const clean = queryDomain.trim().toLowerCase().includes(".")
+            ? queryDomain.trim().toLowerCase()
+            : `${queryDomain.trim().toLowerCase()}.com`;
+          if (!cartItems.some(i => i.domain === clean)) {
+            cartItems.push({ domain: clean, price: 999, renew_price: 1349, years: 1, is_available: true });
+            saveCart();
+          }
+          activeDomain = clean;
+        }
+
+        renderCart();
+        checkCustomerSession();
+
+        // Refresh live quotes in background
+        if (queryDomain) {
+          await addDomainToCart(queryDomain);
+          renderCart();
+        } else if (cartItems.length > 0) {
+          for (const item of cartItems) {
+            const q = await fetchDomainQuote(item.domain);
+            item.price = q.price;
+            item.renew_price = q.renew_price;
+          }
+          saveCart();
+          renderCart();
+        }
+
+        // Currency switcher re-render hook
+        const navCurrBtn = document.getElementById("navbarCurrencyToggle");
+        if (navCurrBtn) {
+          navCurrBtn.addEventListener("click", () => {
+            setTimeout(renderCart, 50);
+          });
+        }
+
+        // Empty cart add
+        const emptyBtn = document.getElementById("emptyCartAddBtn");
+        const emptyInp = document.getElementById("emptyCartDomainInput");
+        if (emptyBtn && emptyInp) {
+          emptyBtn.addEventListener("click", async () => {
+            if (!emptyInp.value.trim()) return;
+            emptyBtn.disabled = true;
+            emptyBtn.textContent = "Checking...";
+            await addDomainToCart(emptyInp.value);
+            emptyBtn.disabled = false;
+            emptyBtn.textContent = "Check & Add";
+            renderCart();
+          });
+        }
+
+        // Add another domain
+        const addBtn = document.getElementById("addAnotherDomainBtn");
+        const addInp = document.getElementById("addAnotherDomainInput");
+        const addMsg = document.getElementById("addAnotherMsg");
+        if (addBtn && addInp) {
+          addBtn.addEventListener("click", async () => {
+            const val = addInp.value.trim();
+            if (!val) return;
+            addBtn.disabled = true;
+            addBtn.textContent = "Checking...";
+            await addDomainToCart(val);
+            addInp.value = "";
+            addBtn.disabled = false;
+            addBtn.textContent = "+ Add Domain";
+            if (addMsg) {
+              addMsg.style.display = "block";
+              addMsg.style.color = "#00e599";
+              addMsg.textContent = `Added ${activeDomain} to your cart.`;
+              setTimeout(() => { addMsg.style.display = "none"; }, 3000);
+            }
+            renderCart();
+          });
+        }
+
+        // Step 1 -> Step 2
+        const form = document.getElementById("cartRegistrantForm");
+        if (form) {
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const alertBox = document.getElementById("cartAlertBox");
+            if (alertBox) alertBox.style.display = "none";
+
+            const pwd = document.getElementById("regAccountPassword");
+            const conf = document.getElementById("regConfirmPassword");
+            if (!isCustomerLoggedIn && pwd) {
+              if (!pwd.value || pwd.value.length < 8) {
+                showAlert("Please create an account password of at least 8 characters.");
+                pwd.focus();
+                return;
+              }
+              if (conf && pwd.value !== conf.value) {
+                showAlert("Passwords do not match. Please verify your password.");
+                conf.focus();
+                return;
+              }
+            }
+
+            const item = cartItems.find(i => i.domain === activeDomain) || cartItems[0];
+            if (!item) return;
+
+            document.getElementById("reviewDomainTitle").textContent = item.domain;
+            document.getElementById("reviewPriceTotal").textContent = formatMoney(getItemTotal(item));
+            document.getElementById("reviewTermText").textContent = `Term: ${item.years || 1} Year(s)`;
+            document.getElementById("reviewRenewRate").textContent = `Renewal: ${formatMoney(item.renew_price)}/yr`;
+
+            const fn = document.getElementById("regFirstName").value.trim();
+            const ln = document.getElementById("regLastName").value.trim();
+            const em = document.getElementById("regEmail").value.trim();
+            const ph = document.getElementById("regPhone").value.trim();
+            const ad = document.getElementById("regAddress").value.trim();
+            const ci = document.getElementById("regCity").value.trim();
+            const st = document.getElementById("regState").value.trim();
+            const pc = document.getElementById("regPostalCode").value.trim();
+
+            document.getElementById("reviewRegistrantText").innerHTML = `
+              <strong>${escapeHtml(fn)} ${escapeHtml(ln)}</strong><br>
+              ${escapeHtml(ad)}<br>
+              ${escapeHtml(ci)}, ${escapeHtml(st)} ${escapeHtml(pc)} (IN)<br>
+              Email: ${escapeHtml(em)} &bull; Phone: ${escapeHtml(ph)}
+            `;
+            setStep(2);
+          });
+        }
+
+        // Back button
+        const backBtn = document.getElementById("btnBackToStep1");
+        if (backBtn) {
+          backBtn.addEventListener("click", () => setStep(1));
+        }
+
+        // Execute checkout
+        const execBtn = document.getElementById("btnExecuteCheckout");
+        if (execBtn) {
+          execBtn.addEventListener("click", async () => {
+            const chk = document.getElementById("confirmAccuracyCheckbox");
+            if (!chk || !chk.checked) {
+              showAlert("Please check the accuracy confirmation box before registering.");
+              return;
+            }
+            const item = cartItems.find(i => i.domain === activeDomain) || cartItems[0];
+            if (!item) return;
+
+            execBtn.disabled = true;
+            execBtn.innerHTML = "Registering via ICANN Gateway...";
+            const alertBox = document.getElementById("cartAlertBox");
+            if (alertBox) alertBox.style.display = "none";
+
+            const payload = {
+              domain: item.domain,
+              years: Number(item.years || 1),
+              registrant: {
+                firstName: document.getElementById("regFirstName").value.trim(),
+                lastName: document.getElementById("regLastName").value.trim(),
+                email: document.getElementById("regEmail").value.trim(),
+                phone: document.getElementById("regPhone").value.trim(),
+                address1: document.getElementById("regAddress").value.trim(),
+                city: document.getElementById("regCity").value.trim(),
+                state: document.getElementById("regState").value.trim(),
+                postalCode: document.getElementById("regPostalCode").value.trim(),
+                country: "IN",
+                registrantType: "Individual"
+              },
+              accountPassword: !isCustomerLoggedIn ? document.getElementById("regAccountPassword").value : undefined,
+              confirmPassword: !isCustomerLoggedIn ? document.getElementById("regConfirmPassword").value : undefined,
+              expectedPrice: item.price,
+              expectedTotalAmount: getItemTotal(item),
+              confirmedAccuracy: true,
+              idempotencyKey: `idemp-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`
+            };
+
+            try {
+              const res = await fetch("/api/orders/checkout", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+              });
+              const data = await res.json();
+
+              if (!res.ok || data.success === false) {
+                execBtn.disabled = false;
+                execBtn.innerHTML = "Confirm &amp; Register Domain";
+                if (data.code === "ACCOUNT_EXISTS") {
+                  showAlert(`<strong>Account Exists:</strong> An account with this email already exists. <a href="/login" style="color:#ffd43b;text-decoration:underline;">Sign in here</a> to link this order.`);
+                } else {
+                  showAlert(`<strong>Registration Notice:</strong> ${escapeHtml(data.error || "Could not complete domain registration.")}`);
+                }
+                return;
+              }
+
+              document.getElementById("confDomainName").textContent = data.domain || item.domain;
+              document.getElementById("confOrderId").textContent = data.orderId || "Confirmed";
+              document.getElementById("confRegistrarRef").textContent = data.registrarRef || "HostyIndia Gateway";
+              document.getElementById("confExpiryDate").textContent = data.expiresAt
+                ? new Date(data.expiresAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+                : "1 Year from Today";
+              const nsList = data.nameservers && data.nameservers.length ? data.nameservers.join(", ") : "Cloudflare Active";
+              document.getElementById("confCloudflareNs").textContent = nsList;
+
+              const invLink = document.getElementById("confInvoiceLink");
+              if (invLink && data.orderId) {
+                invLink.href = data.invoiceUrl || (data.secretToken
+                  ? `/api/orders/${data.orderId}/invoice?token=${encodeURIComponent(data.secretToken)}`
+                  : `/api/orders/${data.orderId}/invoice`);
+              }
+
+              // Remove registered domain from cart
+              cartItems = cartItems.filter(i => i.domain !== item.domain);
+              saveCart();
+              setStep(3);
+            } catch (err) {
+              execBtn.disabled = false;
+              execBtn.innerHTML = "Confirm &amp; Register Domain";
+              showAlert("Network error while contacting the registration gateway. Please try again.");
+            }
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>

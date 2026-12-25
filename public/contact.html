@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us — WebNavi</title>
+  <meta name="description" content="Contact WebNavi for domains, website packages, hosting, SEO/GEO/AEO, or promotional video inquiries.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/webnavi-logo-badge.svg">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    html, body { overflow-x: hidden; max-width: 100%; }
+    .contact-wrap { max-width: 720px; margin: 3rem auto 4rem; }
+    @media (max-width: 640px) {
+      .contact-wrap { margin: 1.75rem auto 3rem; }
+      .form-group-row { grid-template-columns: 1fr !important; }
+    }
+    @media (max-width: 480px) {
+      .container { padding-left: 1rem; padding-right: 1rem; }
+      .footer-sublinks { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-glyph">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+            <polyline points="4 17 9 7 12 13 15 7 20 17" />
+          </svg>
+        </span>
+        <span>WebNavi</span>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="/" class="nav-link">Home</a></li>
+          <li><a href="/#how-it-works" class="nav-link">How It Works</a></li>
+          <li class="nav-item-dropdown">
+            <a href="/#the-math" class="nav-link nav-dropdown-trigger" id="pricingDropdownTrigger" aria-haspopup="true" aria-expanded="false">
+              <span>Pricing</span>
+              <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </a>
+            <div class="nav-dropdown-menu" aria-labelledby="pricingDropdownTrigger">
+              <a href="/domains" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                  </svg>
+                  <span class="pricing-item-name">Domain</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+
+              <a href="/hosting" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
+                  </svg>
+                  <span class="pricing-item-name">Hosting</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+
+              <a href="/website" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                  </svg>
+                  <span class="pricing-item-name">Websites</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+
+              <a href="/seo" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
+                  </svg>
+                  <span class="pricing-item-name">SEO / GEO / AEO</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+
+              <a href="/videos" class="pricing-menu-item">
+                <div class="pricing-item-left">
+                  <svg class="pricing-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                  </svg>
+                  <span class="pricing-item-name">Brand / Promotional Videos</span>
+                </div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </a>
+            </div>
+          </li>
+          <li><a href="/#builder" class="nav-link">The Builder</a></li>
+          <li><a href="/#founder-note" class="nav-link">Founder Note</a></li>
+          <li><a href="/contact" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <!-- Interactive Flag Switcher -->
+        <button type="button" id="navbarCurrencyToggle" class="currency-toggle-btn flag-only-btn"
+          title="Toggle Country / Currency">
+          <span class="flag" id="navFlag">
+            <svg class="flag-icon" width="22" height="15" viewBox="0 0 640 480" style="border-radius:2px; vertical-align:middle; display:inline-block; flex-shrink:0;" aria-label="India Flag"><path fill="#FF9933" d="M0 0h640v160H0z"/><path fill="#FFFFFF" d="M0 160h640v160H0z"/><path fill="#128807" d="M0 320h640v160H0z"/><g transform="translate(320 240)"><circle r="40" fill="none" stroke="#000080" stroke-width="5"/><circle r="8" fill="#000080"/><g stroke="#000080" stroke-width="2"><line x1="0" y1="-40" x2="0" y2="40"/><line x1="-40" y1="0" x2="40" y2="0"/><line x1="-28.28" y1="-28.28" x2="28.28" y2="28.28"/><line x1="-28.28" y1="28.28" x2="28.28" y2="-28.28"/><line x1="-36.95" y1="-15.3" x2="36.95" y2="15.3"/><line x1="-36.95" y1="15.3" x2="36.95" y2="-36.95"/><line x1="-15.3" y1="-36.95" x2="15.3" y2="36.95"/><line x1="-15.3" y1="36.95" x2="15.3" y2="-36.95"/><line x1="-39.23" y1="-7.8" x2="39.23" y2="7.8"/><line x1="-39.23" y1="7.8" x2="39.23" y2="-7.8"/><line x1="-7.8" y1="-39.23" x2="7.8" y2="39.23"/><line x1="-7.8" y1="39.23" x2="7.8" y2="-39.23"/><line x1="-33.26" y1="-22.25" x2="33.26" y2="22.25"/><line x1="-33.26" y1="22.25" x2="33.26" y2="-22.25"/><line x1="-22.25" y1="-33.26" x2="22.25" y2="33.26"/><line x1="-22.25" y1="33.26" x2="22.25" y2="-33.26"/></g></g></svg>
+          </span>
+          <span class="code" id="navCurrencyCode" style="display:none;"></span>
+        </button>
+
+        <a href="/login" class="nav-link" id="navCustomerLink" style="font-size:0.85rem; font-weight:600; text-decoration:none; color:#d7e0db; margin-right:0.25rem;">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="contact-wrap">
+        <div style="text-align:center; margin-bottom:2rem;">
+          <h1 style="font-size:clamp(1.85rem, 4vw, 2.75rem); font-weight:900; color:#ffffff; margin:0 0 0.6rem 0;">Contact WebNavi</h1>
+          <p style="color:#9cb1a6; font-size:0.98rem; margin:0;">Have a question about domains, websites, hosting, or SEO? Send us a message below.</p>
+        </div>
+
+        <form id="contactPageForm" class="form-section-card" novalidate>
+          <div id="contactErrBox" style="display:none; background:rgba(248,113,113,0.14); border:1px solid rgba(248,113,113,0.4); color:#f87171; border-radius:8px; padding:0.75rem 1rem; margin-bottom:1.15rem; font-size:0.85rem;"></div>
+
+          <div id="contactFields">
+            <div class="form-group-row">
+              <div class="form-group">
+                <label for="cName" class="form-label">Your Name <span style="color:var(--accent-yellow);">*</span></label>
+                <input type="text" id="cName" class="form-control" placeholder="e.g. Alex Morgan" required>
+              </div>
+              <div class="form-group">
+                <label for="cBusiness" class="form-label">Business Name <span style="color:var(--text-dim);">(Optional)</span></label>
+                <input type="text" id="cBusiness" class="form-control" placeholder="e.g. Green Leaf Cafe">
+              </div>
+            </div>
+
+            <div class="form-group-row">
+              <div class="form-group">
+                <label for="cEmail" class="form-label">Email Address <span style="color:var(--accent-yellow);">*</span></label>
+                <input type="email" id="cEmail" class="form-control" placeholder="you@company.com" required>
+              </div>
+              <div class="form-group">
+                <label for="cPhone" class="form-label">Mobile Number <span style="color:var(--accent-yellow);">*</span></label>
+                <input type="tel" id="cPhone" class="form-control" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="cMessage" class="form-label">Message <span style="color:var(--accent-yellow);">*</span></label>
+              <textarea id="cMessage" class="form-control" rows="4" placeholder="How can we help you?" required></textarea>
+            </div>
+
+            <div class="form-actions-row" style="justify-content:flex-end; margin-top:1.25rem;">
+              <button type="submit" id="cSubmitBtn" class="btn btn-yellow" style="padding:0.85rem 2rem; font-size:0.98rem;">
+                Send Message &rarr;
+              </button>
+            </div>
+          </div>
+
+          <div id="contactSuccessBox" style="display:none;" class="application-success-box">
+            <div class="success-badge-circle">✓</div>
+            <h2 style="font-size:1.55rem; color:#ffffff; margin-bottom:0.5rem;">Message Sent!</h2>
+            <p style="color:#9cb1a6; max-width:460px; margin:0 auto 1.5rem; line-height:1.6;">
+              Thank you for contacting WebNavi. Our team will reach out to you soon!
+            </p>
+            <a href="/" class="btn btn-yellow" style="padding:0.8rem 1.5rem;">Back to Home Page &rarr;</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top-grid">
+        <a href="/" class="brand">
+          <span class="brand-glyph"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="4 17 9 7 12 13 15 7 20 17" /></svg></span>
+          <span>WebNavi</span>
+        </a>
+        <div class="system-status-indicator"><span class="pulse-dot"></span><span>All Systems Operational</span></div>
+        <div class="footer-sublinks">
+          <a href="/" class="footer-sublink">Domains</a>
+          <a href="/website" class="footer-sublink">Website Plans</a>
+          <a href="/privacy" class="footer-sublink">Privacy Policy</a>
+          <a href="/terms" class="footer-sublink">Terms of Service</a>
+          <a href="/refund-policy" class="footer-sublink">No Refund Policy</a>
+        </div>
+      </div>
+      <div class="footer-bottom-row">
+        <div>&copy; 2026 WebNavi. Sovereign Web Tools. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/mobile-nav.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("contactPageForm");
+      const errBox = document.getElementById("contactErrBox");
+      const btn = document.getElementById("cSubmitBtn");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errBox.style.display = "none";
+
+        const fullName = document.getElementById("cName").value.trim();
+        const businessName = document.getElementById("cBusiness").value.trim() || "General Inquiry";
+        const email = document.getElementById("cEmail").value.trim();
+        const phone = document.getElementById("cPhone").value.trim();
+        const msg = document.getElementById("cMessage").value.trim();
+
+        if (!fullName || !email || !phone || !msg) {
+          errBox.textContent = "Please fill in your name, email, mobile number, and message.";
+          errBox.style.display = "block";
+          return;
+        }
+
+        if (phone.replace(/\D/g, "").length !== 10) {
+          errBox.textContent = "Mobile Number must be 10 digits.";
+          errBox.style.display = "block";
+          document.getElementById("cPhone").focus();
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Sending...";
+
+        try {
+          const res = await fetch("/api/applications", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              fullName,
+              businessName,
+              email,
+              phone,
+              description: `[Contact Form] ${msg}`
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || data.success === false) {
+            btn.disabled = false;
+            btn.innerHTML = "Send Message &rarr;";
+            errBox.textContent = data.error || "Could not send message. Please try again.";
+            errBox.style.display = "block";
+            return;
+          }
+          window.location.href = "/?submitted=1";
+        } catch {
+          btn.disabled = false;
+          btn.innerHTML = "Send Message &rarr;";
+          errBox.textContent = "Network error. Please try again.";
+          errBox.style.display = "block";
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>
+

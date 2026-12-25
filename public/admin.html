@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal — WebNavi Lead Architects</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FFD43B'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body {
+      background-color: #03140e;
+      color: #d7e0db;
+      font-family: var(--font-sans, 'Plus Jakarta Sans', system-ui, sans-serif);
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Admin Main Shell */
+    .admin-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* Admin Top Navigation */
+    .admin-nav {
+      background: #041a13;
+      border-bottom: 1px solid #1a382d;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .admin-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    .admin-badge {
+      background: rgba(255, 212, 59, 0.15);
+      border: 1px solid rgba(255, 212, 59, 0.35);
+      color: #ffd43b;
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      padding: 0.15rem 0.55rem;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+    }
+
+    .admin-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.8rem;
+    }
+
+    /* Two-pane layout */
+    .admin-body {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      flex: 1;
+      height: calc(100vh - 56px);
+      overflow: hidden;
+    }
+
+    @media (max-width: 900px) {
+      .admin-body {
+        grid-template-columns: 1fr;
+      }
+      .admin-sidebar {
+        display: block;
+      }
+      .admin-main {
+        display: none;
+      }
+      .admin-body.viewing-detail .admin-sidebar {
+        display: none;
+      }
+      .admin-body.viewing-detail .admin-main {
+        display: flex;
+      }
+    }
+
+    /* Sidebar - Client List */
+    .admin-sidebar {
+      background: #051912;
+      border-right: 1px solid #1a382d;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .sidebar-search-box {
+      padding: 1rem;
+      border-bottom: 1px solid #1a382d;
+      background: #041610;
+    }
+
+    .search-input {
+      width: 100%;
+      box-sizing: border-box;
+      background: #020c08;
+      border: 1px solid #1a382d;
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.82rem;
+      color: #ffffff;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .search-input:focus {
+      border-color: #ffd43b;
+    }
+
+    .sidebar-list-header {
+      padding: 0.65rem 1rem;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      color: #7b9489;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .client-items-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .client-list-item {
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      background: #071f18;
+      border: 1px solid #143024;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .client-list-item:hover {
+      background: #0c2b20;
+      border-color: #245743;
+    }
+
+    .client-list-item.active {
+      background: #0f3326;
+      border-color: #ffd43b;
+      box-shadow: 0 0 12px rgba(255, 212, 59, 0.15);
+    }
+
+    .item-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .item-biz-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-ticket-pill {
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      color: #ffd43b;
+      background: rgba(255, 212, 59, 0.12);
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .item-client-name {
+      font-size: 0.78rem;
+      color: #9cb1a6;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .item-last-msg {
+      font-size: 0.74rem;
+      color: #5d756b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 0.2rem;
+    }
+
+    /* Main Detail Workspace */
+    .admin-main {
+      background: #03140e;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .client-detail-header {
+      background: #071f18;
+      border-bottom: 1px solid #1a382d;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .detail-heading-block {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .detail-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ffd43b, #ff8a24);
+      color: #03140e;
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .detail-biz-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .detail-meta-line {
+      font-size: 0.78rem;
+      color: #9cb1a6;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.25rem;
+    }
+
+    .detail-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-admin-action {
+      background: #0c2920;
+      border: 1px solid #204c3a;
+      color: #e4ebe7;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-admin-action:hover {
+      border-color: #ffd43b;
+      color: #ffd43b;
+    }
+
+    .btn-admin-action.whatsapp {
+      background: #25D366;
+      border-color: #25D366;
+      color: #03140e;
+      font-weight: 700;
+    }
+
+    /* Workspace Content Grid (Form Data + Chat) */
+    .workspace-split {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      flex: 1;
+      height: calc(100% - 75px);
+      overflow: hidden;
+    }
+
+    @media (max-width: 1100px) {
+      .workspace-split {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+      }
+    }
+
+    /* Left pane inside workspace: Form Review */
+    .form-review-pane {
+      padding: 1.25rem 1.5rem;
+      overflow-y: auto;
+      border-right: 1px solid #1a382d;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .admin-section-box {
+      background: #071f18;
+      border: 1px solid #1a382d;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+    }
+
+    .section-box-header {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #ffd43b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .data-grid-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    .admin-data-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .admin-data-label {
+      font-size: 0.68rem;
+      color: #7b9489;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+    }
+
+    .admin-data-val {
+      font-size: 0.85rem;
+      color: #ffffff;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    /* Right pane inside workspace: Live Chat Console */
+    .chat-console-pane {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: #041610;
+    }
+
+    .chat-pane-header {
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid #1a382d;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #061e16;
+    }
+
+    .chat-messages-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .admin-chat-bubble {
+      max-width: 85%;
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .admin-chat-bubble.engineer {
+      background: #113527;
+      border: 1px solid #204c3a;
+      color: #ffffff;
+      align-self: flex-end;
+    }
+
+    .admin-chat-bubble.client {
+      background: #0c2920;
+      border: 1px solid #1a382d;
+      color: #d7e0db;
+      align-self: flex-start;
+    }
+
+    .admin-chat-author {
+      font-size: 0.65rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .admin-chat-bubble.engineer .admin-chat-author {
+      color: #ffd43b;
+      text-align: right;
+    }
+
+    .admin-chat-bubble.client .admin-chat-author {
+      color: #00e599;
+    }
+
+    .chat-composer-bar {
+      padding: 0.85rem 1.25rem;
+      border-top: 1px solid #1a382d;
+      background: #061e16;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .composer-input {
+      flex: 1;
+      background: #020c08;
+      border: 1px solid #1a382d;
+      border-radius: 8px;
+      padding: 0.6rem 0.9rem;
+      font-size: 0.82rem;
+      color: #ffffff;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .composer-input:focus {
+      border-color: #ffd43b;
+    }
+
+    .btn-composer-send {
+      background: linear-gradient(135deg, #ffd43b, #ff8a24);
+      color: #03140e;
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 1.1rem;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-composer-send:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Empty state */
+    .empty-selection-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #7b9489;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .empty-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.75rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="admin-shell">
+
+    <!-- Top Admin Bar -->
+    <header class="admin-nav">
+      <a href="/admin" class="admin-brand">
+        <span class="brand-glyph">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+            <polyline points="4 17 9 7 12 13 15 7 20 17"/>
+          </svg>
+        </span>
+        <span>WebNavi Admin</span>
+        <span class="admin-badge">CONTROL PANEL</span>
+      </a>
+
+      <div class="admin-meta-right">
+        <button type="button" id="toggleCustomerLoginsBtn" onclick="toggleCustomerLoginsView()" style="background:rgba(0,229,153,0.12);border:1px solid rgba(0,229,153,0.35);color:#00e599;padding:0.35rem 0.75rem;border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;">
+          Customer Logins
+        </button>
+        <span style="color:rgba(255,255,255,0.15);">|</span>
+        <a href="/" target="_blank" style="color:#9cb1a6;text-decoration:none;">View Site ↗</a>
+        <a href="/website" target="_blank" style="color:#ffd43b;text-decoration:none;font-weight:700;">+ Website Plans</a>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="admin-body" id="adminBody">
+
+      <!-- Left Sidebar: Submissions List -->
+      <aside class="admin-sidebar">
+        <div class="sidebar-search-box">
+          <input type="text" id="clientSearchInput" class="search-input" placeholder="🔍 Search business, name, or ticket..." oninput="filterClients()">
+        </div>
+
+        <div class="sidebar-list-header">
+          <span>Client Submissions</span>
+          <span id="clientTotalCount" style="color:#ffd43b;">0 Total</span>
+        </div>
+
+        <div class="client-items-container" id="clientListContainer">
+          <div style="padding:2rem 1rem;text-align:center;color:#7b9489;font-size:0.8rem;">
+            Loading client applications…
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Main: Selected Client Workspace -->
+      <main class="admin-main" id="adminMainArea">
+
+        <!-- Header of selected client -->
+        <div class="client-detail-header" id="detailHeader" style="display:none;">
+          <div class="detail-heading-block">
+            <button type="button" class="btn-admin-action" id="btnBackToSidebar" onclick="backToSidebar()" style="display:none;margin-right:0.5rem;">
+              &larr; Clients
+            </button>
+            <div class="detail-avatar" id="selClientAvatar">VM</div>
+            <div>
+              <h2 class="detail-biz-title" id="selClientBizName">The Artisan Spice Co.</h2>
+              <div class="detail-meta-line">
+                <span>👤 <strong id="selClientFullName" style="color:#ffffff;">Vikram Malhotra</strong></span>
+                <span>•</span>
+                <span>📞 <span id="selClientPhone">+91 98765 43210</span></span>
+                <span>•</span>
+                <span id="selClientTicket" style="color:#ffd43b;font-family:var(--font-mono);font-weight:700;">#WN-84920</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-top-actions">
+            <a id="btnOpenPortalLink" href="#" target="_blank" class="btn-admin-action">
+              <span>Client Portal</span> ↗
+            </a>
+            <a id="btnAdminWaChat" href="#" target="_blank" rel="noopener" class="btn-admin-action whatsapp">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347"/>
+              </svg>
+              WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <!-- 2-Pane Workspace (Form Details + Chat) -->
+        <div class="workspace-split" id="workspaceSplit" style="display:none;">
+
+          <!-- Left Pane: Form Details -->
+          <div class="form-review-pane">
+
+            <!-- Section 1: Contact Details -->
+            <div class="admin-section-box">
+              <div class="section-box-header">
+                <span>👤</span> Client Contact Details
+              </div>
+              <div class="data-grid-two">
+                <div class="admin-data-row">
+                  <span class="admin-data-label">Full Name</span>
+                  <span class="admin-data-val" id="fValName">—</span>
+                </div>
+                <div class="admin-data-row">
+                  <span class="admin-data-label">Phone / WhatsApp</span>
+                  <span class="admin-data-val" id="fValPhone" style="color:#00e599;">—</span>
+                </div>
+                <div class="admin-data-row">
+                  <span class="admin-data-label">Email</span>
+                  <span class="admin-data-val" id="fValEmail">—</span>
+                </div>
+                <div class="admin-data-row">
+                  <span class="admin-data-label">Location</span>
+                  <span class="admin-data-val" id="fValLocation">—</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Business Profile -->
+            <div class="admin-section-box">
+              <div class="section-box-header">
+                <span>🏢</span> Business &amp; Industry Profile
+              </div>
+              <div class="data-grid-two">
+                <div class="admin-data-row">
+                  <span class="admin-data-label">Brand / Business Name</span>
+                  <span class="admin-data-val" id="fValBiz" style="color:#ffd43b;">—</span>
+                </div>
+                <div class="admin-data-row">
+                  <span class="admin-data-label">Industry Category</span>
+                  <span class="admin-data-val" id="fValIndustry">—</span>
+                </div>
+                <div class="admin-data-row" style="grid-column: span 2;">
+                  <span class="admin-data-label">Existing Website / Reference</span>
+                  <span class="admin-data-val" id="fValExisting" style="color:#9cb1a6;">—</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: Domain & Infrastructure -->
+            <div class="admin-section-box">
+              <div class="section-box-header">
+                <span>🌐</span> Domain &amp; Infrastructure
+              </div>
+              <div class="data-grid-two">
+                <div class="admin-data-row">
+                  <span class="admin-data-label">Preferred Domain</span>
+                  <span class="admin-data-val" id="fValDomain" style="color:#ffd43b;font-family:var(--font-mono);">—</span>
+                </div>
+                <div class="admin-data-row">
+                  <span class="admin-data-label">Target Cloud Host</span>
+                  <span class="admin-data-val" style="color:#00e599;">Hostinger / LiteSpeed NVMe</span>
+                </div>
+                <div class="admin-data-row" style="grid-column: span 2;">
+                  <span class="admin-data-label">Package Commitment</span>
+                  <span class="admin-data-val" style="color:#00e599;">✓ Agreed to ₹2,999 domain &amp; 1-yr hosting setup</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 4: Social Accounts -->
+            <div class="admin-section-box">
+              <div class="section-box-header">
+                <span>📱</span> Social Media Accounts
+              </div>
+              <div class="data-grid-two">
+                <div class="admin-data-row">
+                  <span class="admin-data-label">Instagram</span>
+                  <span class="admin-data-val" id="fValIg">—</span>
+                </div>
+                <div class="admin-data-row">
+                  <span class="admin-data-label">YouTube</span>
+                  <span class="admin-data-val" id="fValYt">—</span>
+                </div>
+                <div class="admin-data-row" style="grid-column: span 2;">
+                  <span class="admin-data-label">Facebook</span>
+                  <span class="admin-data-val" id="fValFb">—</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Pane: Live Chat Console -->
+          <div class="chat-console-pane">
+            <div class="chat-pane-header">
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <span class="pulse-dot" style="background:#00e599;box-shadow:0 0 6px #00e599;"></span>
+                <span>Live Chat with Client</span>
+              </div>
+              <span style="font-size:0.7rem;font-family:var(--font-mono);color:#7b9489;" id="chatStatusText">Synced with Client Portal</span>
+            </div>
+
+            <!-- Messages area -->
+            <div class="chat-messages-scroll" id="adminChatContainer">
+              <!-- Dynamically populated -->
+            </div>
+
+            <!-- Message composer -->
+            <form id="adminComposerForm" onsubmit="sendAdminMessage(event)" class="chat-composer-bar">
+              <input type="text" id="adminComposerInput" class="composer-input" placeholder="Reply to client as Liam & Alex..." autocomplete="off">
+              <button type="submit" class="btn-composer-send">
+                <span>Send</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="22" y1="2" x2="11" y2="13"/>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+              </button>
+            </form>
+          </div>
+
+        </div>
+
+        <!-- Empty state placeholder -->
+        <div class="empty-selection-screen" id="emptyPlaceholder">
+          <div class="empty-icon">📁</div>
+          <h3 style="color:#ffffff;margin:0 0 0.5rem;">Select a Client Submission</h3>
+          <p style="max-width:320px;font-size:0.85rem;line-height:1.5;">
+            Choose an application from the sidebar to inspect their submitted business brief and reply directly in their live portal.
+          </p>
+        </div>
+
+        <!-- Customer Accounts & Login Information Pane -->
+        <div id="customerLoginsPane" style="display:none; padding:1.5rem; overflow-y:auto; height:100%;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
+            <div>
+              <h2 style="margin:0; color:#ffffff; font-size:1.2rem; font-weight:800;">Customer Accounts &amp; Login Activity</h2>
+              <p style="margin:0.25rem 0 0; color:#7b9489; font-size:0.82rem;">All registered customers, verification status, and last login timestamps.</p>
+            </div>
+            <button type="button" onclick="toggleCustomerLoginsView(false)" style="background:#0a1c15; border:1px solid #1a3c2f; color:#d7e0db; padding:0.45rem 0.9rem; border-radius:6px; cursor:pointer; font-size:0.8rem;">
+              &larr; Back to Submissions
+            </button>
+          </div>
+          <div style="overflow-x:auto; background:#061811; border:1px solid #1a3c2f; border-radius:12px;">
+            <table style="width:100%; border-collapse:collapse; font-size:0.82rem; text-align:left; min-width:640px;">
+              <thead>
+                <tr style="background:#04140e; color:#7b9489; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase;">
+                  <th style="padding:0.75rem 1rem; border-bottom:1px solid #143326;">Name</th>
+                  <th style="padding:0.75rem 1rem; border-bottom:1px solid #143326;">Email</th>
+                  <th style="padding:0.75rem 1rem; border-bottom:1px solid #143326;">Phone</th>
+                  <th style="padding:0.75rem 1rem; border-bottom:1px solid #143326;">Status</th>
+                  <th style="padding:0.75rem 1rem; border-bottom:1px solid #143326;">Last Login</th>
+                  <th style="padding:0.75rem 1rem; border-bottom:1px solid #143326;">Created</th>
+                </tr>
+              </thead>
+              <tbody id="customerLoginsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <script>
+    (function() {
+      let applicationsList = [];
+      let selectedClientId = null;
+      let activeMsgIds = new Set();
+      let pollInterval = null;
+
+      function esc(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getInitials(name) {
+        if (!name) return 'WN';
+        const parts = name.trim().split(' ');
+        return (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+      }
+
+      window.toggleCustomerLoginsView = async function (forceShow) {
+        const pane = document.getElementById('customerLoginsPane');
+        const workspace = document.getElementById('clientWorkspace');
+        const emptyEl = document.getElementById('emptyPlaceholder');
+        const show = forceShow !== undefined ? forceShow : pane.style.display === 'none';
+
+        if (!show) {
+          pane.style.display = 'none';
+          if (selectedClientId && workspace) workspace.style.display = '';
+          else if (emptyEl) emptyEl.style.display = 'flex';
+          return;
+        }
+
+        if (workspace) workspace.style.display = 'none';
+        if (emptyEl) emptyEl.style.display = 'none';
+        pane.style.display = 'block';
+
+        const tbody = document.getElementById('customerLoginsTableBody');
+        tbody.innerHTML = '<tr><td colspan="6" style="padding:1rem;color:#7b9489;">Loading customer logins...</td></tr>';
+        try {
+          const res = await fetch('/api/admin/customers');
+          const data = await res.json();
+          const list = (data && data.customers) || [];
+          if (list.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="padding:1rem;color:#7b9489;">No customer accounts yet.</td></tr>';
+            return;
+          }
+          const fmtDt = (iso) => iso ? new Date(iso).toLocaleString('en-IN') : '—';
+          tbody.innerHTML = list.map(c => `
+            <tr style="border-bottom:1px solid #11291e; color:#d7e0db;">
+              <td style="padding:0.7rem 1rem; font-weight:700; color:#ffffff;">${esc(c.full_name || '—')}</td>
+              <td style="padding:0.7rem 1rem; font-family:var(--font-mono); color:#00e599;">${esc(c.email)}</td>
+              <td style="padding:0.7rem 1rem; font-family:var(--font-mono);">${esc(c.phone || '—')}</td>
+              <td style="padding:0.7rem 1rem;"><span style="color:${c.account_status === 'ACTIVE' ? '#00e599' : '#ffd43b'}; font-weight:700; font-family:var(--font-mono); font-size:0.72rem;">${esc(c.account_status)}</span></td>
+              <td style="padding:0.7rem 1rem; font-size:0.75rem; color:#9cb1a6;">${esc(fmtDt(c.last_login_at))}</td>
+              <td style="padding:0.7rem 1rem; font-size:0.75rem; color:#7b9489;">${esc(fmtDt(c.created_at))}</td>
+            </tr>
+          `).join('');
+        } catch (e) {
+          tbody.innerHTML = '<tr><td colspan="6" style="padding:1rem;color:#f87171;">Failed to load customers.</td></tr>';
+        }
+      };
+
+      async function fetchApplications() {
+        try {
+          const res = await fetch('/api/admin/applications');
+          const data = await res.json();
+          if (data && data.success && Array.isArray(data.applications)) {
+            applicationsList = data.applications;
+            renderApplicationsList(applicationsList);
+
+            // Auto-select first item if none selected
+            if (!selectedClientId && applicationsList.length > 0) {
+              selectClient(applicationsList[0].clientId);
+            }
+          }
+        } catch (e) {
+          console.error('Error fetching applications', e);
+        }
+      }
+
+      function renderApplicationsList(list) {
+        const container = document.getElementById('clientListContainer');
+        const countBadge = document.getElementById('clientTotalCount');
+        countBadge.textContent = `${list.length} Total`;
+
+        if (list.length === 0) {
+          container.innerHTML = `
+            <div style="padding:2rem 1rem;text-align:center;color:#7b9489;font-size:0.8rem;">
+              No client applications found.
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = list.map(app => {
+          const isActive = app.clientId === selectedClientId ? 'active' : '';
+          const lastText = app.lastMessage ? esc(app.lastMessage.text) : 'Application received';
+          const timeStr = app.receivedAt ? new Date(app.receivedAt).toLocaleDateString([], {month:'short', day:'numeric'}) : 'Today';
+
+          return `
+            <div class="client-list-item ${isActive}" onclick="selectClient('${app.clientId}')">
+              <div class="item-top-row">
+                <span class="item-biz-name">${esc(app.businessName || app.fullName || 'Untitled Business')}</span>
+                <span class="item-ticket-pill">#${esc(app.ticketId)}</span>
+              </div>
+              <div class="item-client-name">
+                <span>👤 ${esc(app.fullName || 'Applicant')}</span>
+                <span>•</span>
+                <span>${esc(app.city || 'India')}</span>
+                <span style="margin-left:auto;font-family:var(--font-mono);font-size:0.68rem;color:#7b9489;">${timeStr}</span>
+              </div>
+              <div class="item-last-msg">💬 ${lastText}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.filterClients = function() {
+        const q = (document.getElementById('clientSearchInput').value || '').toLowerCase().trim();
+        if (!q) {
+          renderApplicationsList(applicationsList);
+          return;
+        }
+        const filtered = applicationsList.filter(app => {
+          return (app.businessName && app.businessName.toLowerCase().includes(q)) ||
+                 (app.fullName && app.fullName.toLowerCase().includes(q)) ||
+                 (app.ticketId && app.ticketId.toLowerCase().includes(q)) ||
+                 (app.phone && app.phone.includes(q));
+        });
+        renderApplicationsList(filtered);
+      };
+
+      window.selectClient = async function(clientId) {
+        selectedClientId = clientId;
+        activeMsgIds.clear();
+
+        // Update list active states
+        document.querySelectorAll('.client-list-item').forEach(el => el.classList.remove('active'));
+        renderApplicationsList(applicationsList);
+
+        // Show detail views
+        document.getElementById('emptyPlaceholder').style.display = 'none';
+        document.getElementById('detailHeader').style.display = 'flex';
+        document.getElementById('workspaceSplit').style.display = 'grid';
+
+        // Responsive mobile support
+        document.getElementById('adminBody').classList.add('viewing-detail');
+        if (window.innerWidth <= 900) {
+          document.getElementById('btnBackToSidebar').style.display = 'inline-flex';
+        }
+
+        try {
+          const res = await fetch('/api/applications/' + encodeURIComponent(clientId));
+          const app = await res.json();
+
+          if (app && app.success) {
+            const biz = app.businessName || 'Business';
+            const name = app.fullName || 'Client';
+
+            document.getElementById('selClientAvatar').textContent = getInitials(biz || name);
+            document.getElementById('selClientBizName').textContent = biz;
+            document.getElementById('selClientFullName').textContent = name;
+            document.getElementById('selClientPhone').textContent = app.phone || '—';
+            document.getElementById('selClientTicket').textContent = '#' + (app.ticketId || 'WN-00000');
+
+            // Top action links
+            document.getElementById('btnOpenPortalLink').href = `/application/${clientId}`;
+            const waMsg = encodeURIComponent(`Hi ${name}! Liam & Alex here from WebNavi regarding your website application (#${app.ticketId}) for "${biz}".`);
+            document.getElementById('btnAdminWaChat').href = `https://wa.me/${(app.phone || '').replace(/[^0-9]/g, '')}?text=${waMsg}`;
+
+            // Fill form data fields
+            document.getElementById('fValName').textContent = name;
+            document.getElementById('fValPhone').textContent = app.phone || '—';
+            document.getElementById('fValEmail').textContent = app.email || 'Not provided';
+            document.getElementById('fValLocation').textContent = [app.city, app.state].filter(Boolean).join(', ') || '—';
+
+            document.getElementById('fValBiz').textContent = biz;
+            document.getElementById('fValIndustry').textContent = app.industry || 'General Business';
+            document.getElementById('fValExisting').textContent = app.existingSite || 'None';
+
+            document.getElementById('fValDomain').textContent = app.preferredDomain || (biz.toLowerCase().replace(/[^a-z0-9]/g, '') + '.com');
+
+            document.getElementById('fValIg').textContent = app.instagram ? '@' + app.instagram.replace('@', '') : 'Not provided';
+            document.getElementById('fValYt').textContent = app.youtube || 'Not provided';
+            document.getElementById('fValFb').textContent = app.facebook || 'Not provided';
+
+            // Load chat messages
+            loadChatMessages();
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      };
+
+      window.backToSidebar = function() {
+        document.getElementById('adminBody').classList.remove('viewing-detail');
+        document.getElementById('btnBackToSidebar').style.display = 'none';
+      };
+
+      async function loadChatMessages() {
+        if (!selectedClientId) return;
+        try {
+          const res = await fetch(`/api/applications/${encodeURIComponent(selectedClientId)}/messages`);
+          const data = await res.json();
+          if (data && data.success && Array.isArray(data.messages)) {
+            const container = document.getElementById('adminChatContainer');
+            let hasNew = false;
+
+            data.messages.forEach(msg => {
+              if (!activeMsgIds.has(msg.id)) {
+                hasNew = true;
+                activeMsgIds.add(msg.id);
+                const isEng = msg.sender === 'engineer';
+                const bubble = document.createElement('div');
+                bubble.className = 'admin-chat-bubble ' + (isEng ? 'engineer' : 'client');
+                const timeStr = msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : '';
+                bubble.innerHTML = `
+                  <div class="admin-chat-author">${esc(msg.author || (isEng ? 'Liam & Alex' : 'Client'))} • ${timeStr}</div>
+                  <div>${esc(msg.text)}</div>
+                `;
+                container.appendChild(bubble);
+              }
+            });
+
+            if (hasNew) {
+              container.scrollTop = container.scrollHeight;
+            }
+          }
+        } catch (e) {}
+      }
+
+      window.sendAdminMessage = async function(e) {
+        e.preventDefault();
+        const input = document.getElementById('adminComposerInput');
+        if (!input || !input.value.trim() || !selectedClientId) return;
+
+        const text = input.value.trim();
+        input.value = '';
+
+        try {
+          await fetch(`/api/applications/${encodeURIComponent(selectedClientId)}/messages`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              sender: 'admin',
+              author: 'Liam & Alex (Lead Architects)',
+              text: text,
+            }),
+          });
+          loadChatMessages();
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      // Initial boot
+      fetchApplications();
+
+      // Poll applications & chat every 3 seconds for real-time sync
+      setInterval(() => {
+        if (selectedClientId) {
+          loadChatMessages();
+        }
+        // Poll client list occasionally
+        fetch('/api/admin/applications')
+          .then(r => r.json())
+          .then(data => {
+            if (data && data.success && data.applications.length !== applicationsList.length) {
+              applicationsList = data.applications;
+              renderApplicationsList(applicationsList);
+            }
+          }).catch(() => {});
+      }, 3000);
+
+    })();
+  </script>
+
+</body>
+</html>

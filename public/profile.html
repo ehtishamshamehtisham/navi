@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Dashboard — WebNavi</title>
+  <meta name="description" content="Manage your WebNavi domain, hosting, and website projects in one place.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/webnavi-logo-badge.svg">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    .site-nav .nav-inner {
+      height: 58px;
+    }
+    .dash-section {
+      padding: 2rem 0 4rem;
+    }
+
+    /* Profile Header Card */
+    .profile-header-card {
+      background: #061811;
+      border: 1px solid #183a2c;
+      border-radius: 14px;
+      padding: 1.5rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .profile-identity {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      min-width: 0;
+    }
+    .profile-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(0, 229, 153, 0.12);
+      border: 1.5px solid #00e599;
+      color: #00e599;
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .profile-name-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .profile-name {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0;
+    }
+    .profile-welcome {
+      color: #9cb1a6;
+      font-size: 0.86rem;
+      margin: 0.2rem 0 0.45rem 0;
+    }
+    .profile-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: #c5d4cc;
+      font-family: var(--font-mono);
+    }
+    .profile-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+    }
+    .profile-meta-item svg {
+      color: #00e599;
+      flex-shrink: 0;
+    }
+    .profile-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      background: rgba(0, 229, 153, 0.12);
+      border: 1px solid rgba(0, 229, 153, 0.32);
+      color: #00e599;
+      text-transform: uppercase;
+    }
+    .profile-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    /* Dashboard Overview */
+    .dash-overview-head {
+      margin-bottom: 1rem;
+    }
+    .dash-overview-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0 0 0.25rem 0;
+    }
+    .dash-overview-sub {
+      font-size: 0.88rem;
+      color: #8ca398;
+      margin: 0;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .stat-tile {
+      background: #061811;
+      border: 1px solid #163327;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .stat-label {
+      font-size: 0.76rem;
+      color: #8ca398;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+    }
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #ffffff;
+      font-family: var(--font-mono);
+    }
+    .stat-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(0, 229, 153, 0.08);
+      border: 1px solid rgba(0, 229, 153, 0.22);
+      color: #00e599;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* 3-Column Service Cards */
+    .dash-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+    .dash-card {
+      background: #061811;
+      border: 1px solid #183a2c;
+      border-radius: 14px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: border-color 160ms ease;
+    }
+    .dash-card:hover {
+      border-color: #265642;
+    }
+    .dash-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid #132e22;
+      margin-bottom: 1rem;
+      gap: 0.5rem;
+    }
+    .dash-card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .dash-card-title svg {
+      color: #00e599;
+      flex-shrink: 0;
+    }
+    .dash-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      background: rgba(0, 229, 153, 0.1);
+      border: 1px solid rgba(0, 229, 153, 0.28);
+      color: #00e599;
+      white-space: nowrap;
+    }
+    .dash-badge.neutral {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: #234034;
+      color: #9cb1a6;
+    }
+
+    /* Empty & Item Cards */
+    .empty-state-box {
+      background: #04120c;
+      border: 1px dashed #1d4434;
+      border-radius: 10px;
+      padding: 1.35rem 1rem;
+      text-align: center;
+    }
+    .empty-state-icon {
+      width: 38px;
+      height: 38px;
+      margin: 0 auto 0.65rem;
+      border-radius: 50%;
+      background: rgba(0, 229, 153, 0.08);
+      border: 1px solid rgba(0, 229, 153, 0.22);
+      color: #00e599;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .empty-state-title {
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 0 0 0.3rem 0;
+    }
+    .empty-state-sub {
+      color: #8ca398;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .item-row-card {
+      display: block;
+      background: #04120c;
+      border: 1px solid #143326;
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.7rem;
+      text-decoration: none;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+    .item-row-card:last-child {
+      margin-bottom: 0;
+    }
+    a.item-row-card:hover {
+      border-color: #00e599;
+      background: #061811;
+    }
+    .item-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+    .item-name {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      word-break: break-word;
+    }
+    .item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      color: #8ca398;
+      font-family: var(--font-mono);
+    }
+    .status-dot-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: 9999px;
+      background: rgba(0, 229, 153, 0.1);
+      color: #00e599;
+      white-space: nowrap;
+    }
+    .status-dot-pill.amber {
+      background: rgba(250, 204, 21, 0.1);
+      color: #facc15;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .hosting-kv-list {
+      margin-top: 0.85rem;
+      border-top: 1px solid #132e22;
+      padding-top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+    }
+    .hosting-kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      color: #8ca398;
+    }
+    .hosting-kv strong {
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    .card-actions-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    /* Tablet */
+    @media (max-width: 1024px) {
+      .dash-grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    /* Small Tablet / Mobile */
+    @media (max-width: 768px) {
+      .stats-row {
+        grid-template-columns: 1fr;
+      }
+      .dash-grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .profile-header-card {
+        padding: 1.25rem 1rem;
+      }
+      .profile-actions {
+        width: 100%;
+      }
+      .profile-actions .btn {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+    @media (max-width: 480px) {
+      .container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      .dash-section {
+        padding: 1.25rem 0 3rem;
+      }
+      .card-actions-row .btn {
+        width: 100%;
+        justify-content: center;
+      }
+      .footer-sublinks {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-glyph">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+            <polyline points="4 17 9 7 12 13 15 7 20 17" />
+          </svg>
+        </span>
+        <span>WebNavi</span>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="/" class="nav-link">Home</a></li>
+          <li><a href="/#how-it-works" class="nav-link">How It Works</a></li>
+          <li class="nav-item-dropdown">
+            <a href="/#the-math" class="nav-link nav-dropdown-trigger" id="pricingDropdownTrigger" aria-haspopup="true" aria-expanded="false">
+              <span>Pricing</span>
+              <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </a>
+            <div class="nav-dropdown-menu" aria-labelledby="pricingDropdownTrigger">
+              <a href="/domains" class="pricing-menu-item"><div class="pricing-item-left"><span class="pricing-item-name">Domain</span></div><svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></a>
+              <a href="/hosting" class="pricing-menu-item"><div class="pricing-item-left"><span class="pricing-item-name">Hosting</span></div><svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></a>
+              <a href="/website" class="pricing-menu-item"><div class="pricing-item-left"><span class="pricing-item-name">Websites</span></div><svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></a>
+              <a href="/seo" class="pricing-menu-item"><div class="pricing-item-left"><span class="pricing-item-name">SEO / GEO / AEO</span></div><svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></a>
+              <a href="/videos" class="pricing-menu-item"><div class="pricing-item-left"><span class="pricing-item-name">Brand / Promotional Videos</span></div><svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></a>
+            </div>
+          </li>
+          <li><a href="/#builder" class="nav-link">The Builder</a></li>
+          <li><a href="/#founder-note" class="nav-link">Founder Note</a></li>
+          <li><a href="/contact" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="navbarCurrencyToggle" class="currency-toggle-btn flag-only-btn" title="Toggle Country / Currency">
+          <span class="flag" id="navFlag">
+            <svg class="flag-icon" width="22" height="15" viewBox="0 0 640 480" style="border-radius:2px; vertical-align:middle; display:inline-block; flex-shrink:0;" aria-label="India Flag"><path fill="#FF9933" d="M0 0h640v160H0z"/><path fill="#FFFFFF" d="M0 160h640v160H0z"/><path fill="#128807" d="M0 320h640v160H0z"/><g transform="translate(320 240)"><circle r="40" fill="none" stroke="#000080" stroke-width="5"/><circle r="8" fill="#000080"/></g></svg>
+          </span>
+          <span class="code" id="navCurrencyCode" style="display:none;"></span>
+        </button>
+
+        <a href="/login" class="nav-link" id="navCustomerLink" style="font-size:0.85rem; font-weight:600; text-decoration:none; color:#d7e0db; margin-right:0.25rem;">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="dash-section">
+    <div class="container">
+      <!-- Not Logged In State -->
+      <div id="profileGuestBox" style="display:none; max-width:500px; margin:2rem auto; background:#061811; border:1px solid #183a2c; border-radius:14px; padding:2.25rem 1.5rem; text-align:center;">
+        <h1 style="color:#ffffff; font-size:1.4rem; font-weight:800; margin:0 0 0.5rem 0;">Sign In to View Your Dashboard</h1>
+        <p style="color:#8ca398; font-size:0.9rem; margin:0 0 1.5rem 0;">Access your registered domains, cloud hosting, and website projects.</p>
+        <a href="/login?redirect=/profile" class="btn btn-yellow" style="padding:0.75rem 1.5rem;">Sign In &rarr;</a>
+      </div>
+
+      <!-- Authenticated Dashboard -->
+      <div id="profileMainBox" style="display:none;">
+        <!-- 2. Customer Profile Section -->
+        <section class="profile-header-card" aria-label="Customer Profile">
+          <div class="profile-identity">
+            <div class="profile-avatar" id="profAvatar">W</div>
+            <div>
+              <div class="profile-name-row">
+                <h1 class="profile-name" id="profName">My Account</h1>
+                <span class="profile-status-pill" id="profStatusBadge">Verified</span>
+              </div>
+              <p class="profile-welcome">Welcome back! Manage your website services here.</p>
+              <div class="profile-meta-row">
+                <span class="profile-meta-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  <span id="profEmail">—</span>
+                </span>
+                <span class="profile-meta-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  <span id="profPhone">—</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-actions">
+            <a href="/" class="btn btn-dark" style="padding:0.6rem 1.05rem; font-size:0.84rem;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              Home
+            </a>
+            <button type="button" id="profLogoutBtn" class="btn btn-dark" style="padding:0.6rem 1.05rem; font-size:0.84rem; border-color:rgba(248,113,113,0.35); color:#f87171;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+              Sign Out
+            </button>
+          </div>
+        </section>
+
+        <!-- 3. Dashboard Overview -->
+        <section aria-label="Dashboard Overview">
+          <div class="dash-overview-head">
+            <h2 class="dash-overview-title">My Dashboard</h2>
+            <p class="dash-overview-sub">Manage your domain, hosting and website projects in one place.</p>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-tile">
+              <div>
+                <div class="stat-label">Registered Domains</div>
+                <div class="stat-value" id="statDomainsCount">0</div>
+              </div>
+              <div class="stat-icon-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+            </div>
+
+            <div class="stat-tile">
+              <div>
+                <div class="stat-label">Active Website Projects</div>
+                <div class="stat-value" id="statProjectsCount">0</div>
+              </div>
+              <div class="stat-icon-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+              </div>
+            </div>
+
+            <div class="stat-tile">
+              <div>
+                <div class="stat-label">Hosting Status</div>
+                <div class="stat-value" id="statHostingStatus" style="font-size:1.1rem; color:#00e599;">Not Configured</div>
+              </div>
+              <div class="stat-icon-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4, 5, 6. Three-Column Dashboard Cards -->
+        <div class="dash-grid-3">
+          <!-- 4. Domain Card -->
+          <section class="dash-card" aria-label="Domain">
+            <div>
+              <div class="dash-card-head">
+                <h3 class="dash-card-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                  Domain
+                </h3>
+                <span class="dash-badge" id="domainCountBadge">0</span>
+              </div>
+              <div id="profileDomainsList"></div>
+            </div>
+
+            <div class="card-actions-row">
+              <a href="/" class="btn btn-yellow" style="flex:1; justify-content:center; padding:0.7rem 1rem; font-size:0.86rem;">
+                Find Your Domain
+              </a>
+              <a href="/dns-manager" class="btn btn-dark" style="padding:0.7rem 1rem; font-size:0.86rem;">
+                DNS Settings
+              </a>
+            </div>
+          </section>
+
+          <!-- 5. Hosting Card -->
+          <section class="dash-card" aria-label="Hosting">
+            <div>
+              <div class="dash-card-head">
+                <h3 class="dash-card-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>
+                  Hosting
+                </h3>
+                <span class="dash-badge neutral" id="hostingStatusBadge">Not Configured</span>
+              </div>
+              <div id="profileHostingInfo"></div>
+            </div>
+
+            <a href="/hosting" class="btn btn-dark" style="width:100%; justify-content:center; padding:0.7rem 1rem; font-size:0.86rem; border-color:#204c3b;">
+              Manage Hosting
+            </a>
+          </section>
+
+          <!-- 6. Website Projects Card -->
+          <section class="dash-card" aria-label="Website Projects">
+            <div>
+              <div class="dash-card-head">
+                <h3 class="dash-card-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+                  Website Projects
+                </h3>
+                <span class="dash-badge" id="websiteCountBadge">0</span>
+              </div>
+              <div id="profileWebsitesList"></div>
+            </div>
+
+            <a href="/website" class="btn btn-yellow" style="width:100%; justify-content:center; padding:0.7rem 1rem; font-size:0.86rem;">
+              View Website Plans
+            </a>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top-grid">
+        <a href="/" class="brand">
+          <span class="brand-glyph"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="4 17 9 7 12 13 15 7 20 17" /></svg></span>
+          <span>WebNavi</span>
+        </a>
+        <div class="system-status-indicator"><span class="pulse-dot"></span><span>All Systems Operational</span></div>
+        <div class="footer-sublinks">
+          <a href="/domains" class="footer-sublink">Domain Registry</a>
+          <a href="/website" class="footer-sublink">Website Plans</a>
+          <a href="/privacy" class="footer-sublink">Privacy Policy</a>
+          <a href="/terms" class="footer-sublink">Terms of Service</a>
+          <a href="/refund-policy" class="footer-sublink">No Refund Policy</a>
+        </div>
+      </div>
+      <div class="footer-bottom-row">
+        <div>&copy; 2026 WebNavi. Sovereign Web Tools. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/mobile-nav.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const guestBox = document.getElementById("profileGuestBox");
+      const mainBox = document.getElementById("profileMainBox");
+
+      function esc(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function formatDate(iso) {
+        if (!iso) return "—";
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return "—";
+        return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+      }
+
+      function mapProjectStatus(stageNum) {
+        const s = Number(stageNum || 1);
+        if (s >= 6) return { label: "Live", cls: "" };
+        if (s === 5) return { label: "Under Review", cls: "" };
+        if (s >= 2) return { label: "In Progress", cls: "" };
+        return { label: "Pending", cls: "amber" };
+      }
+
+      try {
+        const res = await fetch("/api/customer/dashboard-data");
+        if (!res.ok) {
+          guestBox.style.display = "block";
+          return;
+        }
+        const data = await res.json();
+        if (!data || !data.success || !data.customer) {
+          guestBox.style.display = "block";
+          return;
+        }
+
+        mainBox.style.display = "block";
+        const c = data.customer;
+        const fullName = c.fullName || c.full_name || "Customer";
+        document.getElementById("profName").textContent = fullName;
+        document.getElementById("profAvatar").textContent = fullName.charAt(0).toUpperCase();
+        document.getElementById("profEmail").textContent = c.email || "—";
+        document.getElementById("profPhone").textContent = c.phone || "Not provided";
+
+        const statusBadge = document.getElementById("profStatusBadge");
+        if (c.accountStatus === "ACTIVE" || c.account_status === "ACTIVE") {
+          statusBadge.textContent = "✓ Verified";
+        } else {
+          statusBadge.textContent = "Pending Verification";
+          statusBadge.style.color = "#facc15";
+          statusBadge.style.borderColor = "rgba(250,204,21,0.35)";
+          statusBadge.style.background = "rgba(250,204,21,0.1)";
+        }
+
+        const domains = Array.isArray(data.domains) ? data.domains : [];
+        const apps = Array.isArray(data.applications) ? data.applications : [];
+
+        // Overview Stats
+        document.getElementById("statDomainsCount").textContent = String(domains.length);
+        document.getElementById("statProjectsCount").textContent = String(apps.length);
+        const hostingStatusText = apps.length > 0 ? "Ready" : "Not Configured";
+        const statHostEl = document.getElementById("statHostingStatus");
+        statHostEl.textContent = hostingStatusText;
+        statHostEl.style.color = apps.length > 0 ? "#00e599" : "#9cb1a6";
+
+        // 1. Domain Card
+        document.getElementById("domainCountBadge").textContent = String(domains.length);
+        const domList = document.getElementById("profileDomainsList");
+        if (domains.length === 0) {
+          domList.innerHTML = `
+            <div class="empty-state-box">
+              <div class="empty-state-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <p class="empty-state-title">Your domain journey starts here.</p>
+              <p class="empty-state-sub">Find and register a domain for your business.</p>
+            </div>
+          `;
+        } else {
+          domList.innerHTML = domains.map(d => {
+            const st = (d.status || "Active").toUpperCase();
+            return `
+              <div class="item-row-card">
+                <div class="item-row-top">
+                  <span class="item-name" style="font-family:var(--font-mono);">${esc(d.domain)}</span>
+                  <span class="status-dot-pill"><span class="status-dot"></span>${esc(st)}</span>
+                </div>
+                <div class="item-meta">
+                  <span>Expires: ${esc(formatDate(d.expiresAt))}</span>
+                  <span>DNS: ${esc(d.dnsStatus || "Configured")}</span>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        // 2. Hosting Card
+        const hostBadge = document.getElementById("hostingStatusBadge");
+        const hostingBox = document.getElementById("profileHostingInfo");
+        if (apps.length > 0) {
+          hostBadge.textContent = "Ready";
+          hostBadge.className = "dash-badge";
+          hostingBox.innerHTML = `
+            <div class="item-row-card">
+              <div class="item-row-top">
+                <span class="item-name" style="color:#00e599;">Managed Cloud Hosting</span>
+                <span class="status-dot-pill"><span class="status-dot"></span>Ready</span>
+              </div>
+              <p style="color:#9cb1a6; font-size:0.82rem; line-height:1.5; margin:0.25rem 0 0 0;">
+                NVMe cloud hosting and Cloudflare SSL are provisioned alongside your WebNavi website project.
+              </p>
+              <div class="hosting-kv-list">
+                <div class="hosting-kv"><span>Hosting Type</span><strong>NVMe Cloud</strong></div>
+                <div class="hosting-kv"><span>SSL Status</span><strong>Auto Cloudflare SSL</strong></div>
+              </div>
+            </div>
+          `;
+        } else {
+          hostBadge.textContent = "Not Configured";
+          hostBadge.className = "dash-badge neutral";
+          hostingBox.innerHTML = `
+            <div class="empty-state-box">
+              <p class="empty-state-title">Hosting Not Configured</p>
+              <p class="empty-state-sub">Managed NVMe cloud hosting with SSL is available for WebNavi website users.</p>
+            </div>
+          `;
+        }
+
+        // 3. Website Projects Card
+        document.getElementById("websiteCountBadge").textContent = String(apps.length);
+        const webList = document.getElementById("profileWebsitesList");
+        if (apps.length === 0) {
+          webList.innerHTML = `
+            <div class="empty-state-box">
+              <p class="empty-state-title">No active website projects</p>
+              <p class="empty-state-sub">Choose a website plan to launch your business online.</p>
+            </div>
+          `;
+        } else {
+          webList.innerHTML = apps.map(a => {
+            const st = mapProjectStatus(a.currentStage);
+            const title = a.businessName || a.preferredDomain || a.ticketId || "Business Website";
+            const updated = formatDate(a.updatedAt || a.createdAt);
+            const href = a.portalUrl || (a.clientId ? `/application/${a.clientId}` : "/website");
+            return `
+              <a href="${esc(href)}" class="item-row-card">
+                <div class="item-row-top">
+                  <span class="item-name">${esc(title)}</span>
+                  <span class="status-dot-pill ${st.cls}"><span class="status-dot"></span>${esc(st.label)}</span>
+                </div>
+                <div class="item-meta">
+                  <span style="color:#facc15;">${esc(a.ticketId || "—")}</span>
+                  <span>Updated: ${esc(updated)}</span>
+                </div>
+              </a>
+            `;
+          }).join("");
+        }
+
+        document.getElementById("profLogoutBtn").addEventListener("click", async () => {
+          await fetch("/api/customer/logout", { method: "POST" });
+          window.location.href = "/";
+        });
+      } catch {
+        guestBox.style.display = "block";
+      }
+    });
+  </script>
+</body>
+
+</html>

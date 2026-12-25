@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Verify Email Address — WebNavi</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #03140e;
+      color: #d7e0db;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .auth-nav {
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid #143326;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .auth-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1.5rem;
+    }
+
+    .auth-card {
+      background: #051912;
+      border: 1px solid #1a382d;
+      border-radius: 14px;
+      padding: 2.5rem;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(0, 229, 153, 0.12);
+      border: 1px solid rgba(0, 229, 153, 0.3);
+      color: #00e599;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      margin-bottom: 1.25rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .icon-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .icon-circle.loading {
+      background: rgba(255, 212, 59, 0.15);
+      border: 2px solid #ffd43b;
+      color: #ffd43b;
+    }
+
+    .icon-circle.success {
+      background: rgba(0, 229, 153, 0.15);
+      border: 2px solid #00e599;
+      color: #00e599;
+    }
+
+    .icon-circle.error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 2px solid #ef4444;
+      color: #fca5a5;
+    }
+
+    h1 {
+      color: #ffffff;
+      margin: 0 0 0.5rem 0;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .description {
+      color: #9ab3a8;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      margin: 0 0 1.75rem 0;
+    }
+
+    .btn-action {
+      display: inline-block;
+      width: 100%;
+      padding: 0.9rem;
+      background: #ffd43b;
+      color: #020c08;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      transition: background 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-action:hover {
+      background: #ffe066;
+    }
+
+    .resend-box {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #143326;
+      text-align: left;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      background: #020c08;
+      border: 1px solid #1a382d;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 0.9rem;
+      margin-bottom: 0.75rem;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: #ffd43b;
+    }
+
+    .resend-btn {
+      width: 100%;
+      padding: 0.75rem;
+      background: transparent;
+      color: #00e599;
+      border: 1px solid #1a382d;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .resend-btn:hover {
+      background: rgba(0, 229, 153, 0.1);
+      border-color: #00e599;
+    }
+
+    .alert-banner {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 1.25rem;
+      display: none;
+      text-align: left;
+      line-height: 1.45;
+    }
+
+    .alert-success {
+      background: rgba(0, 229, 153, 0.12);
+      border: 1px solid rgba(0, 229, 153, 0.3);
+      color: #00e599;
+    }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="auth-nav">
+    <a href="/" class="brand"
+      style="display:flex; align-items:center; gap:0.6rem; text-decoration:none; color:#fff; font-weight:800; font-size:1.25rem;">
+      <span class="brand-glyph"
+        style="background:#00e599; color:#03140e; width:30px; height:30px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+          <polyline points="4 17 9 7 12 13 15 7 20 17" />
+        </svg>
+      </span>
+      <span>WebNavi</span>
+    </a>
+    <a href="/login" class="btn btn-dark"
+      style="padding:0.45rem 0.9rem; font-size:0.8rem; text-decoration:none; color:#9ab3a8; border:1px solid #1a382d; border-radius:6px;">&larr;
+      Sign In</a>
+  </header>
+
+  <main class="auth-container">
+    <div class="auth-card">
+      <div class="badge">Account Verification</div>
+
+      <div id="iconState" class="icon-circle loading">&#x23F3;</div>
+      <h1 id="verifyTitle">Verifying Email...</h1>
+      <p id="verifyDesc" class="description">Please wait while we verify your email ownership token.</p>
+
+      <div id="resendAlert" class="alert-banner"></div>
+
+      <div id="actionContainer" style="display:none;">
+        <a id="actionBtn" href="/login" class="btn-action">Proceed to Sign In &rarr;</a>
+      </div>
+
+      <div id="resendSection" class="resend-box" style="display:none;">
+        <div
+          style="font-size:0.82rem; color:#8ba396; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.5rem;">
+          Need a fresh link?
+        </div>
+        <p style="font-size:0.82rem; color:#7b9489; margin:0 0 0.85rem 0; line-height:1.4;">
+          Enter your registered email address and we will dispatch a new single-use verification link.
+        </p>
+        <form id="resendForm" onsubmit="handleResend(event)">
+          <input type="email" id="resendEmail" class="form-input" placeholder="you@example.com" required>
+          <button type="submit" id="resendSubmitBtn" class="resend-btn">Send New Verification Email</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+    const statusParam = urlParams.get('status');
+
+    async function executeVerification() {
+      const icon = document.getElementById('iconState');
+      const title = document.getElementById('verifyTitle');
+      const desc = document.getElementById('verifyDesc');
+      const actionBox = document.getElementById('actionContainer');
+      const actionBtn = document.getElementById('actionBtn');
+      const resendSection = document.getElementById('resendSection');
+
+      if (statusParam === 'success') {
+        showSuccess();
+        return;
+      }
+
+      if (!token) {
+        icon.className = 'icon-circle error';
+        icon.innerHTML = '&#x26A0;';
+        title.textContent = 'Missing Token';
+        desc.textContent = 'No verification token was provided in the request link. Please check your email or request a new verification link below.';
+        resendSection.style.display = 'block';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/customer/verify-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          showSuccess();
+        } else {
+          icon.className = 'icon-circle error';
+          icon.innerHTML = '&#x2716;';
+          title.textContent = 'Verification Failed';
+          desc.textContent = data.error || 'The verification link is invalid, expired, or has already been used.';
+          resendSection.style.display = 'block';
+
+          if (data.code === 'TOKEN_ALREADY_USED') {
+            actionBox.style.display = 'block';
+            actionBtn.textContent = 'Sign In to Dashboard →';
+            actionBtn.href = '/login';
+          }
+        }
+      } catch (err) {
+        icon.className = 'icon-circle error';
+        icon.innerHTML = '&#x26A0;';
+        title.textContent = 'Network Error';
+        desc.textContent = 'Could not communicate with the verification server. Please check your connection and retry.';
+        resendSection.style.display = 'block';
+      }
+    }
+
+    function showSuccess() {
+      const icon = document.getElementById('iconState');
+      const title = document.getElementById('verifyTitle');
+      const desc = document.getElementById('verifyDesc');
+      const actionBox = document.getElementById('actionContainer');
+      const actionBtn = document.getElementById('actionBtn');
+
+      const ctx = localStorage.getItem('webnavi_verify_context') || 'signup';
+      icon.className = 'icon-circle success';
+      icon.innerHTML = '&#x2714;';
+      const targetUrl = ctx === 'website' ? '/?submitted=website' : '/';
+      if (ctx === 'website') {
+        title.textContent = 'Website Application Form Submitted!';
+        desc.textContent = 'Your email is verified and your website application form has been submitted. Opening home page...';
+      } else {
+        title.textContent = 'Email Verified & Account Active!';
+        desc.textContent = 'Your email has been verified successfully. Opening home page...';
+      }
+      localStorage.setItem('webnavi_verified_at', String(Date.now()));
+      localStorage.removeItem('webnavi_verify_context');
+      actionBox.style.display = 'block';
+      actionBtn.textContent = 'Go to Home Page →';
+      actionBtn.href = targetUrl;
+      setTimeout(() => { window.location.href = targetUrl; }, 2000);
+    }
+
+    async function handleResend(e) {
+      e.preventDefault();
+      const email = document.getElementById('resendEmail').value.trim();
+      const alertBox = document.getElementById('resendAlert');
+      const btn = document.getElementById('resendSubmitBtn');
+
+      alertBox.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Dispatching link...';
+
+      try {
+        const res = await fetch('/api/customer/resend-verification', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        alertBox.style.display = 'block';
+
+        if (res.ok && data.success) {
+          alertBox.className = 'alert-banner alert-success';
+          alertBox.textContent = data.message || 'If an unverified account exists, a new verification link has been sent.';
+          document.getElementById('resendForm').reset();
+        } else {
+          alertBox.className = 'alert-banner alert-error';
+          alertBox.textContent = data.error || 'Failed to dispatch verification email.';
+        }
+      } catch (err) {
+        alertBox.className = 'alert-banner alert-error';
+        alertBox.textContent = 'Network error. Please try again later.';
+        alertBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send New Verification Email';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', executeVerification);
+  </script>
+</body>
+
+</html>

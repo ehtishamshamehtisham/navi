@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DNS Manager — WebNavi Cloudflare Orchestrator</title>
+  <link rel="icon" type="image/svg+xml" href="/webnavi-logo-mark.svg">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body {
+      background: #03140e;
+      color: #d7e0db;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .header-bar {
+      background: #041a13;
+      border-bottom: 1px solid #1a382d;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      text-decoration: none;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+    .card {
+      background: #051912;
+      border: 1px solid #1a382d;
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .badge-active {
+      background: rgba(0, 229, 153, 0.15);
+      color: #00e599;
+      border: 1px solid rgba(0, 229, 153, 0.3);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .records-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.88rem;
+    }
+    .records-table th {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      background: #020c08;
+      color: #7b9489;
+      border-bottom: 1px solid #143326;
+      font-weight: 700;
+    }
+    .records-table td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid #143326;
+      color: #ffffff;
+    }
+    .btn {
+      padding: 0.55rem 1.1rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-emerald {
+      background: #00e599;
+      color: #020c08;
+    }
+    .btn-emerald:hover {
+      background: #33ebb0;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 1.5fr 100px auto;
+      gap: 0.75rem;
+      align-items: center;
+      margin-top: 1rem;
+      background: #020c08;
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid #143326;
+    }
+    .input-field {
+      background: #061f16;
+      border: 1px solid #1a382d;
+      color: #ffffff;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .input-field:focus {
+      border-color: #00e599;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header-bar">
+    <a href="/" class="brand-title">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00e599" stroke-width="2.5">
+        <polyline points="4 17 9 7 12 13 15 7 20 17" />
+      </svg>
+      <span>WebNavi DNS Control Panel</span>
+    </a>
+    <span class="badge-active">Authoritative Cloudflare Anycast</span>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <span style="font-size:0.8rem;color:#7b9489;text-transform:uppercase;letter-spacing:0.05em;font-weight:700;">Active Domain Zone</span>
+          <h2 style="margin:0.25rem 0 0 0;font-size:1.5rem;color:#ffffff;" id="zoneDomainName">Loading domain...</h2>
+          <span style="font-size:0.8rem;color:#ffd43b;font-family:monospace;" id="zoneIdLabel">Zone: ...</span>
+        </div>
+        <button class="btn btn-emerald" onclick="loadDnsRecords()">&#8635; Refresh Live Records</button>
+      </div>
+    </div>
+
+    <!-- Add New Record Form -->
+    <div class="card">
+      <h3 style="margin:0 0 0.5rem 0;font-size:1.1rem;color:#ffffff;">Add / Point DNS Record</h3>
+      <p style="margin:0 0 1rem 0;font-size:0.82rem;color:#7b9489;">Point your root domain (@) or subdomain (www) to your Render web service, VPS, or hosting provider.</p>
+
+      <form id="addRecordForm" onsubmit="handleAddRecord(event)">
+        <div class="form-row">
+          <select id="recordType" class="input-field" required>
+            <option value="A">A Record</option>
+            <option value="CNAME">CNAME</option>
+            <option value="TXT">TXT</option>
+            <option value="MX">MX</option>
+          </select>
+          <input type="text" id="recordName" class="input-field" placeholder="@ or www" required>
+          <input type="text" id="recordContent" class="input-field" placeholder="Target IP or hostname" required>
+          <select id="recordProxied" class="input-field">
+            <option value="false">DNS Only</option>
+            <option value="true">Proxied</option>
+          </select>
+          <button type="submit" class="btn btn-emerald" id="btnAddRecord">+ Add Record</button>
+        </div>
+      </form>
+      <div id="addFeedback" style="display:none;margin-top:0.75rem;padding:0.6rem;border-radius:6px;font-size:0.82rem;"></div>
+    </div>
+
+    <!-- Records Table -->
+    <div class="card">
+      <h3 style="margin:0 0 0.5rem 0;font-size:1.1rem;color:#ffffff;">Live Cloudflare DNS Records</h3>
+      <table class="records-table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Name</th>
+            <th>Value / Points To</th>
+            <th>Proxy</th>
+            <th>TTL</th>
+            <th style="text-align:right;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="recordsTbody">
+          <tr><td colspan="6" style="text-align:center;color:#7b9489;padding:2rem;">Loading live DNS records from Cloudflare...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let currentZoneId = 'e9cedcc9e184e2831a9ae52dae17cda0'; // digitalproducthb.shop
+    let currentDomain = 'digitalproducthb.shop';
+
+    async function init() {
+      document.getElementById('zoneDomainName').textContent = currentDomain;
+      document.getElementById('zoneIdLabel').textContent = 'Cloudflare Zone ID: ' + currentZoneId;
+      await loadDnsRecords();
+    }
+
+    async function loadDnsRecords() {
+      const tbody = document.getElementById('recordsTbody');
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#7b9489;padding:2rem;">Loading live DNS records...</td></tr>';
+
+      try {
+        const res = await fetch('/api/dns/zones/' + currentZoneId + '/records');
+        const data = await res.json();
+
+        if (!data.success && !Array.isArray(data.records)) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#f87171;padding:2rem;">Error: ' + (data.error || 'Failed to fetch') + '</td></tr>';
+          return;
+        }
+
+        const records = data.records || [];
+        if (records.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#7b9489;padding:2rem;">No DNS records found.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = records.map(r => `
+          <tr>
+            <td><strong style="color:#ffd43b;">${r.type}</strong></td>
+            <td style="font-family:monospace;color:#00e599;">${r.name}</td>
+            <td style="font-family:monospace;word-break:break-all;">${r.content}</td>
+            <td>${r.proxied ? '<span style="color:#f59e0b;">Proxied ☁️</span>' : '<span style="color:#7b9489;">DNS Only</span>'}</td>
+            <td>${r.ttl === 1 ? 'Auto' : r.ttl + 's'}</td>
+            <td style="text-align:right;">
+              <button class="btn btn-danger" onclick="deleteRecord('${r.id}', '${r.name}')">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#f87171;padding:2rem;">Exception: ' + err.message + '</td></tr>';
+      }
+    }
+
+    async function handleAddRecord(e) {
+      e.preventDefault();
+      const fb = document.getElementById('addFeedback');
+      fb.style.display = 'block';
+      fb.style.background = '#041a13';
+      fb.style.color = '#ffd43b';
+      fb.textContent = 'Submitting record to Cloudflare...';
+
+      const type = document.getElementById('recordType').value;
+      let name = document.getElementById('recordName').value.trim();
+      const content = document.getElementById('recordContent').value.trim();
+      const proxied = document.getElementById('recordProxied').value === 'true';
+
+      if (name === '@') name = currentDomain;
+
+      try {
+        const res = await fetch('/api/dns/zones/' + currentZoneId + '/records', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type, name, content, proxied, ttl: 1 })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          fb.style.background = 'rgba(0, 229, 153, 0.15)';
+          fb.style.color = '#00e599';
+          fb.textContent = 'Record successfully published to Cloudflare Anycast!';
+          document.getElementById('recordName').value = '';
+          document.getElementById('recordContent').value = '';
+          loadDnsRecords();
+        } else {
+          fb.style.background = 'rgba(239, 68, 68, 0.15)';
+          fb.style.color = '#f87171';
+          fb.textContent = 'Cloudflare error: ' + (data.error || 'Failed to add record');
+        }
+      } catch (err) {
+        fb.style.background = 'rgba(239, 68, 68, 0.15)';
+        fb.style.color = '#f87171';
+        fb.textContent = 'Network error: ' + err.message;
+      }
+    }
+
+    async function deleteRecord(recordId, recordName) {
+      if (!confirm('Are you sure you want to delete the DNS record for ' + recordName + '?')) return;
+
+      try {
+        const res = await fetch('/api/dns/zones/' + currentZoneId + '/records/' + recordId, {
+          method: 'DELETE'
+        });
+        const data = await res.json();
+        if (data.success) {
+          loadDnsRecords();
+        } else {
+          alert('Failed to delete: ' + (data.error || 'Unknown error'));
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
+

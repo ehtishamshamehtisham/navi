@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Hosting for Website Users — WebNavi</title>
+  <meta name="description" content="Managed cloud hosting is available exclusively for WebNavi website users with LiteSpeed NVMe, Cloudflare SSL, and 99.9% uptime.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/webnavi-logo-badge.svg">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    html, body { overflow-x: hidden; max-width: 100%; }
+    .hosting-hero {
+      padding: 4rem 0 2.5rem;
+      text-align: center;
+    }
+    .hosting-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+      background: rgba(0, 229, 153, 0.1);
+      border: 1px solid rgba(0, 229, 153, 0.3);
+      color: #00e599;
+      margin-bottom: 1rem;
+    }
+    .hosting-title {
+      font-size: clamp(1.9rem, 4.5vw, 3rem);
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin: 0 0 1rem 0;
+    }
+    .hosting-card {
+      max-width: 780px;
+      margin: 2rem auto 4rem;
+      background: linear-gradient(180deg, rgba(0, 229, 153, 0.07) 0%, #061811 100%);
+      border: 1px solid rgba(0, 229, 153, 0.45);
+      border-radius: 18px;
+      padding: 2.25rem 2rem;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+    }
+    .hosting-specs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 1.75rem 0;
+    }
+    .hosting-spec-box {
+      background: #04120c;
+      border: 1px solid #143326;
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: left;
+    }
+    .hosting-spec-title {
+      color: #00e599;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 0.3rem;
+    }
+    .hosting-spec-desc {
+      color: #9cb1a6;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    @media (max-width: 768px) {
+      .hosting-specs-grid { grid-template-columns: 1fr; }
+      .hosting-card { padding: 1.5rem 1.15rem; }
+    }
+    @media (max-width: 480px) {
+      .container { padding-left: 1rem; padding-right: 1rem; }
+      .footer-sublinks { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-glyph">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+            <polyline points="4 17 9 7 12 13 15 7 20 17" />
+          </svg>
+        </span>
+        <span>WebNavi</span>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="/" class="nav-link">Home</a></li>
+          <li><a href="/#how-it-works" class="nav-link">How It Works</a></li>
+          <li class="nav-item-dropdown">
+            <a href="/#the-math" class="nav-link nav-dropdown-trigger" id="pricingDropdownTrigger" aria-haspopup="true" aria-expanded="false">
+              <span>Pricing</span>
+              <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </a>
+            <div class="nav-dropdown-menu" aria-labelledby="pricingDropdownTrigger">
+              <a href="/domains" class="pricing-menu-item">
+                <div class="pricing-item-left"><span class="pricing-item-name">Domain</span></div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+              <a href="/hosting" class="pricing-menu-item">
+                <div class="pricing-item-left"><span class="pricing-item-name">Hosting</span></div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+              <a href="/website" class="pricing-menu-item">
+                <div class="pricing-item-left"><span class="pricing-item-name">Websites</span></div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+              <a href="/seo" class="pricing-menu-item">
+                <div class="pricing-item-left"><span class="pricing-item-name">SEO / GEO / AEO</span></div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+              <a href="/videos" class="pricing-menu-item">
+                <div class="pricing-item-left"><span class="pricing-item-name">Brand / Promotional Videos</span></div>
+                <svg class="pricing-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </div>
+          </li>
+          <li><a href="/#builder" class="nav-link">The Builder</a></li>
+          <li><a href="/#founder-note" class="nav-link">Founder Note</a></li>
+          <li><a href="/contact" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/login" class="nav-link" id="navCustomerLink" style="font-size:0.85rem; font-weight:600; text-decoration:none; color:#d7e0db; margin-right:0.25rem;">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hosting-hero">
+      <div class="container">
+        <div class="hosting-pill">⚡ MANAGED CLOUD INFRASTRUCTURE</div>
+        <h1 class="hosting-title">Hosting Is Available for <span style="color:#ffd43b;">Website Users</span></h1>
+        <p style="max-width:640px; margin:0 auto; color:#9cb1a6; font-size:1rem; line-height:1.6;">
+          WebNavi Cloud Hosting is provisioned directly for businesses building their website with us — pre-configured with Cloudflare SSL, automated backups, and fast NVMe delivery.
+        </p>
+
+        <div class="hosting-card">
+          <div style="font-size:0.75rem; font-family:var(--font-mono); color:#ffd43b; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.4rem;">
+            Included With Website Deployment
+          </div>
+          <h2 style="font-size:1.5rem; font-weight:900; color:#ffffff; margin:0 0 0.75rem 0;">
+            Ready-to-Launch Cloud Hosting for Your Business Site
+          </h2>
+          <p style="color:#9cb1a6; font-size:0.92rem; line-height:1.6; margin:0;">
+            Choose any WebNavi Website Plan (<strong style="color:#ffffff;">₹7,000</strong>, <strong style="color:#ffffff;">₹15,000</strong>, or <strong style="color:#ffffff;">₹25,000</strong>) and our team sets up your domain, SSL certificate, and cloud hosting node end-to-end.
+          </p>
+
+          <div class="hosting-specs-grid">
+            <div class="hosting-spec-box">
+              <div class="hosting-spec-title">NVMe Cloud Speed</div>
+              <div class="hosting-spec-desc">Sub-40ms TTFB with LiteSpeed &amp; Cloudflare edge caching.</div>
+            </div>
+            <div class="hosting-spec-box">
+              <div class="hosting-spec-title">Auto SSL &amp; DNS</div>
+              <div class="hosting-spec-desc">Zero-config HTTPS certificates &amp; managed DNS records.</div>
+            </div>
+            <div class="hosting-spec-box">
+              <div class="hosting-spec-title">99.9% Uptime</div>
+              <div class="hosting-spec-desc">Monitored production hosting exclusively for WebNavi sites.</div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:center; gap:0.85rem; flex-wrap:wrap; margin-top:1.25rem;">
+            <a href="/website" class="btn btn-yellow" style="padding:0.85rem 1.75rem; font-size:0.95rem;">
+              View Website Plans &rarr;
+            </a>
+            <a href="/website-apply?plan=hosting" class="btn btn-dark" style="padding:0.85rem 1.5rem; font-size:0.92rem; border-color:#204c3b;">
+              Request Hosting Setup
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top-grid">
+        <a href="/" class="brand">
+          <span class="brand-glyph"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="4 17 9 7 12 13 15 7 20 17" /></svg></span>
+          <span>WebNavi</span>
+        </a>
+        <div class="system-status-indicator"><span class="pulse-dot"></span><span>All Systems Operational</span></div>
+        <div class="footer-sublinks">
+          <a href="/" class="footer-sublink">Domains</a>
+          <a href="/hosting" class="footer-sublink">Hosting</a>
+          <a href="/website" class="footer-sublink">Websites</a>
+          <a href="/seo" class="footer-sublink">SEO / GEO / AEO</a>
+          <a href="/videos" class="footer-sublink">Videos &amp; Collab</a>
+          <a href="/privacy" class="footer-sublink">Privacy Policy</a>
+          <a href="/terms" class="footer-sublink">Terms of Service</a>
+          <a href="/refund-policy" class="footer-sublink">No Refund Policy</a>
+        </div>
+      </div>
+      <div class="footer-bottom-row">
+        <div>&copy; 2026 WebNavi. Sovereign Web Tools. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/mobile-nav.js"></script>
+</body>
+
+</html>
+
