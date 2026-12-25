@@ -19,6 +19,8 @@ function getAuthHeaders() {
 
   return {
     'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'User-Agent': 'Mozilla/5.0 (compatible; WebNavi/1.0; +https://webnavi.in)',
     'X-Hosty-Reseller-Id': resellerId,
     'X-Hosty-Api-Key': apiKey,
     'X-Hosty-Api-Secret': apiSecret,
