@@ -1217,11 +1217,7 @@
               <div class="cart-item-controls">
                 <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
                   <label style="font-size:0.75rem;color:#9cb1a6;font-family:var(--font-mono);">Term:</label>
-                  <select class="term-select" data-idx="${idx}">
-                    <option value="1" ${Number(item.years) === 1 ? "selected" : ""}>1 Year</option>
-                    <option value="2" ${Number(item.years) === 2 ? "selected" : ""}>2 Years</option>
-                    <option value="3" ${Number(item.years) === 3 ? "selected" : ""}>3 Years</option>
-                  </select>
+                  <span style="font-size:0.8rem;color:#00e599;font-family:var(--font-mono);font-weight:700;padding:0.25rem 0.65rem;background:#04140e;border:1px solid #163629;border-radius:6px;">1 Year</span>
                   ${!isSelected ? `<button type="button" class="btn btn-dark select-checkout-btn" data-domain="${escapeHtml(item.domain)}" style="padding:0.4rem 0.75rem;font-size:0.75rem;">Checkout This</button>` : ""}
                 </div>
                 <button type="button" class="remove-item-btn" data-idx="${idx}">Remove</button>
@@ -1451,7 +1447,7 @@
 
             document.getElementById("reviewDomainTitle").textContent = item.domain;
             document.getElementById("reviewPriceTotal").textContent = formatMoney(getItemTotal(item));
-            document.getElementById("reviewTermText").textContent = `Term: ${item.years || 1} Year(s)`;
+            document.getElementById("reviewTermText").textContent = "Term: 1 Year";
             document.getElementById("reviewRenewRate").textContent = `Renewal: ${formatMoney(item.renew_price)}/yr`;
 
             const fn = document.getElementById("regFirstName").value.trim();
@@ -1498,7 +1494,7 @@
 
             const payload = {
               domain: item.domain,
-              years: Number(item.years || 1),
+              years: 1,
               registrant: {
                 firstName: document.getElementById("regFirstName").value.trim(),
                 lastName: document.getElementById("regLastName").value.trim(),
