@@ -1322,13 +1322,22 @@
           const pwdGroup = document.getElementById("checkoutPasswordGroup");
           const notice = document.getElementById("checkoutLoggedInNotice");
           const noticeText = document.getElementById("checkoutLoggedInText");
-          if (res.ok && data && data.authenticated && data.customer) {
+          if (res.ok && data && data.success && data.customer) {
             isCustomerLoggedIn = true;
             if (pwdGroup) pwdGroup.style.display = "none";
             if (notice) notice.style.display = "block";
             if (noticeText) noticeText.textContent = `Signed in as ${data.customer.email} — order will be linked to your dashboard.`;
+            const fnEl = document.getElementById("regFirstName");
+            const lnEl = document.getElementById("regLastName");
             const emailEl = document.getElementById("regEmail");
+            const phoneEl = document.getElementById("regPhone");
+            if (data.customer.fullName && fnEl && !fnEl.value) {
+              const parts = data.customer.fullName.trim().split(" ");
+              fnEl.value = parts[0] || "";
+              if (lnEl && !lnEl.value && parts.length > 1) lnEl.value = parts.slice(1).join(" ");
+            }
             if (emailEl && !emailEl.value) emailEl.value = data.customer.email || "";
+            if (phoneEl && !phoneEl.value && data.customer.phone) phoneEl.value = data.customer.phone;
           }
         } catch { }
       }
