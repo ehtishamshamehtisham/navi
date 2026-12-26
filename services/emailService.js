@@ -31,7 +31,14 @@ class EmailService {
   }
 
   getBaseUrl() {
-    return (process.env.APP_BASE_URL || 'http://localhost:3000').trim().replace(/\/+$/, '');
+    const raw = (process.env.APP_BASE_URL || '').trim().replace(/\/+$/, '');
+    if (process.env.VERCEL && (!raw || /localhost|127\.0\.0\.1/i.test(raw))) {
+      const vercelHost = (process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || '').trim();
+      if (vercelHost) {
+        return vercelHost.startsWith('http') ? vercelHost.replace(/\/+$/, '') : `https://${vercelHost}`;
+      }
+    }
+    return raw || 'http://localhost:3000';
   }
 
   /**
@@ -295,7 +302,9 @@ class EmailService {
    */
   async sendOrderConfirmationEmail(customer, order) {
     if (!customer || !customer.email) return { success: false, error: 'No recipient email' };
-    const invoiceUrl = order.invoiceUrl || `${this.getBaseUrl()}/api/orders/${order.order_id || order.orderId}/invoice`;
+    const oid = order.order_id || order.orderId;
+    const tokenQuery = order.orderToken ? `?token=${encodeURIComponent(order.orderToken)}` : '';
+    const invoiceUrl = order.invoiceUrl || `${this.getBaseUrl()}/api/orders/${oid}/invoice${tokenQuery}`;
     const dashboardUrl = `${this.getBaseUrl()}/customer/dashboard`;
     const template = emailTemplates.getOrderConfirmationEmail({
       fullName: customer.full_name || customer.fullName,

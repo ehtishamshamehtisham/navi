@@ -531,7 +531,7 @@ router.post('/checkout', optionalCustomerAuth, async (req, res, next) => {
         ? emailService.sendOrderConfirmationEmail({
             email: targetEmail,
             fullName: targetFullName || targetEmail,
-          }, updatedOrder).catch((e) => console.warn('[Orders] Confirmation email notice:', e.message))
+          }, { ...updatedOrder, orderToken: order.orderToken }).catch((e) => console.warn('[Orders] Confirmation email notice:', e.message))
         : Promise.resolve(),
       emailService.sendOwnerActivityAlert({
         event: 'Domain Purchased',
