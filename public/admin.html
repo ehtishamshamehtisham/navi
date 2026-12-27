@@ -526,6 +526,9 @@
       </a>
 
       <div class="admin-meta-right">
+        <button type="button" id="toggleDomainApprovalsBtn" onclick="toggleDomainApprovalsView()" style="background:rgba(255,212,59,0.14);border:1px solid rgba(255,212,59,0.45);color:#ffd43b;padding:0.35rem 0.75rem;border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;">
+          Domain Approvals
+        </button>
         <button type="button" id="toggleCustomerLoginsBtn" onclick="toggleCustomerLoginsView()" style="background:rgba(0,229,153,0.12);border:1px solid rgba(0,229,153,0.35);color:#00e599;padding:0.35rem 0.75rem;border-radius:6px;font-size:0.78rem;font-weight:700;cursor:pointer;">
           Customer Logins
         </button>
@@ -754,6 +757,36 @@
           </div>
         </div>
 
+        <!-- Domain Approvals Pane -->
+        <div id="domainApprovalsPane" style="display:none; padding:1.5rem; overflow-y:auto; width:100%;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+            <div>
+              <h2 style="margin:0; font-size:1.25rem; color:#ffffff;">Domain Checkout Approvals</h2>
+              <p style="margin:0.25rem 0 0; font-size:0.8rem; color:#7b9489;">Approve pending domain checkouts within the 5-minute window to execute live registration.</p>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <button type="button" onclick="loadDomainApprovals()" style="background:#082218; border:1px solid #1a3c2f; color:#00e599; padding:0.45rem 0.9rem; border-radius:8px; cursor:pointer; font-size:0.8rem; font-weight:700;">↻ Refresh</button>
+              <button type="button" onclick="toggleDomainApprovalsView(false)" style="background:#082218; border:1px solid #1a3c2f; color:#d7e0db; padding:0.45rem 0.9rem; border-radius:8px; cursor:pointer; font-size:0.8rem;">← Back to Leads</button>
+            </div>
+          </div>
+          <div id="domainApprovalNotice" style="display:none; margin-bottom:1rem; padding:0.7rem 1rem; border-radius:8px; font-size:0.82rem;"></div>
+          <div style="overflow-x:auto; background:#061811; border:1px solid #1a3c2f; border-radius:12px;">
+            <table style="width:100%; border-collapse:collapse; font-size:0.82rem; text-align:left; min-width:760px;">
+              <thead>
+                <tr style="background:#04140e; color:#7b9489; font-family:var(--font-mono); font-size:0.7rem; text-transform:uppercase;">
+                  <th style="padding:0.75rem 1rem; border-bottom:1px solid #143326;">Order / Domain</th>
+                  <th style="padding:0.75rem 1rem; border-bottom:1px solid #143326;">Customer</th>
+                  <th style="padding:0.75rem 1rem; border-bottom:1px solid #143326;">Amount</th>
+                  <th style="padding:0.75rem 1rem; border-bottom:1px solid #143326;">Status</th>
+                  <th style="padding:0.75rem 1rem; border-bottom:1px solid #143326;">Timer / Created</th>
+                  <th style="padding:0.75rem 1rem; border-bottom:1px solid #143326; text-align:right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="domainApprovalsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
       </main>
 
     </div>
@@ -784,6 +817,8 @@
 
       window.toggleCustomerLoginsView = async function (forceShow) {
         const pane = document.getElementById('customerLoginsPane');
+        const domPane = document.getElementById('domainApprovalsPane');
+        if (domPane) domPane.style.display = 'none';
         const workspace = document.getElementById('clientWorkspace');
         const emptyEl = document.getElementById('emptyPlaceholder');
         const show = forceShow !== undefined ? forceShow : pane.style.display === 'none';
@@ -824,6 +859,146 @@
           tbody.innerHTML = '<tr><td colspan="6" style="padding:1rem;color:#f87171;">Failed to load customers.</td></tr>';
         }
       };
+
+      function showDomainApprovalNotice(msg, isError = false) {
+        const box = document.getElementById('domainApprovalNotice');
+        if (!box) return;
+        box.style.display = 'block';
+        box.style.background = isError ? 'rgba(248,113,113,0.14)' : 'rgba(0,229,153,0.12)';
+        box.style.border = isError ? '1px solid rgba(248,113,113,0.4)' : '1px solid rgba(0,229,153,0.4)';
+        box.style.color = isError ? '#f87171' : '#00e599';
+        box.textContent = msg;
+      }
+
+      window.loadDomainApprovals = async function () {
+        const tbody = document.getElementById('domainApprovalsTableBody');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="padding:1rem;color:#7b9489;">Loading domain orders...</td></tr>';
+        try {
+          const res = await fetch('/api/admin/orders');
+          const data = await res.json();
+          const orders = (data && data.orders) || [];
+          const pendingCount = orders.filter(o => o.status === 'PENDING_ADMIN_APPROVAL').length;
+          const btn = document.getElementById('toggleDomainApprovalsBtn');
+          if (btn) {
+            btn.textContent = pendingCount > 0 ? `Domain Approvals (${pendingCount})` : 'Domain Approvals';
+          }
+
+          if (!tbody) return;
+          if (orders.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="padding:1rem;color:#7b9489;">No domain orders found.</td></tr>';
+            return;
+          }
+
+          // Sort PENDING_ADMIN_APPROVAL to top
+          orders.sort((a, b) => {
+            const ap = a.status === 'PENDING_ADMIN_APPROVAL' ? 0 : 1;
+            const bp = b.status === 'PENDING_ADMIN_APPROVAL' ? 0 : 1;
+            if (ap !== bp) return ap - bp;
+            return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+          });
+
+          tbody.innerHTML = orders.map(o => {
+            const reg = o.registrant || {};
+            const name = `${reg.firstName || ''} ${reg.lastName || ''}`.trim() || reg.email || '—';
+            const isPending = o.status === 'PENDING_ADMIN_APPROVAL';
+            let statusColor = '#9cb1a6';
+            if (o.status === 'ACTIVE') statusColor = '#00e599';
+            else if (isPending) statusColor = '#ffd43b';
+            else if (o.status === 'REJECTED' || o.status === 'FAILED') statusColor = '#f87171';
+
+            let timeCol = o.createdAt ? new Date(o.createdAt).toLocaleString('en-IN') : '—';
+            if (isPending && o.approvalExpiresAt) {
+              const remSec = Math.max(0, Math.ceil((new Date(o.approvalExpiresAt).getTime() - Date.now()) / 1000));
+              const mm = String(Math.floor(remSec / 60)).padStart(2, '0');
+              const ss = String(remSec % 60).padStart(2, '0');
+              timeCol = `<span style="color:#ffd43b;font-family:var(--font-mono);font-weight:700;">${remSec > 0 ? `${mm}:${ss} left` : 'Expired'}</span>`;
+            }
+
+            const actions = isPending
+              ? `<button type="button" onclick="approveDomainOrder('${esc(o.orderId)}', '${esc(o.domain)}')" style="background:#00e599;color:#020c08;border:none;padding:0.4rem 0.75rem;border-radius:6px;font-weight:700;cursor:pointer;font-size:0.76rem;margin-right:0.35rem;">✓ Approve &amp; Register</button>` +
+                `<button type="button" onclick="rejectDomainOrder('${esc(o.orderId)}', '${esc(o.domain)}')" style="background:rgba(248,113,113,0.15);color:#f87171;border:1px solid rgba(248,113,113,0.35);padding:0.4rem 0.7rem;border-radius:6px;font-weight:700;cursor:pointer;font-size:0.76rem;">Reject</button>`
+              : `<span style="color:#7b9489;font-size:0.74rem;font-family:var(--font-mono);">${esc(o.registrarRef || '—')}</span>`;
+
+            return `
+              <tr style="border-bottom:1px solid #11291e; color:#d7e0db;">
+                <td style="padding:0.75rem 1rem;"><strong style="color:#ffffff;">${esc(o.domain)}</strong><div style="font-size:0.72rem;color:#7b9489;font-family:var(--font-mono);">${esc(o.orderId)}</div></td>
+                <td style="padding:0.75rem 1rem;"><div>${esc(name)}</div><div style="font-size:0.72rem;color:#00e599;font-family:var(--font-mono);">${esc(reg.email || '')} ${reg.phone ? '• ' + esc(reg.phone) : ''}</div></td>
+                <td style="padding:0.75rem 1rem;font-family:var(--font-mono);font-weight:700;">₹${esc(o.totalAmount)}</td>
+                <td style="padding:0.75rem 1rem;"><span style="color:${statusColor};font-weight:700;font-family:var(--font-mono);font-size:0.74rem;">${esc(o.status)}</span></td>
+                <td style="padding:0.75rem 1rem;font-size:0.75rem;color:#9cb1a6;">${timeCol}</td>
+                <td style="padding:0.75rem 1rem;text-align:right;white-space:nowrap;">${actions}</td>
+              </tr>
+            `;
+          }).join('');
+        } catch (e) {
+          if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="padding:1rem;color:#f87171;">Failed to load domain orders.</td></tr>';
+        }
+      };
+
+      window.toggleDomainApprovalsView = async function (forceShow) {
+        const pane = document.getElementById('domainApprovalsPane');
+        const loginPane = document.getElementById('customerLoginsPane');
+        if (loginPane) loginPane.style.display = 'none';
+        const workspace = document.getElementById('clientWorkspace');
+        const emptyEl = document.getElementById('emptyPlaceholder');
+        const show = forceShow !== undefined ? forceShow : pane.style.display === 'none';
+
+        if (!show) {
+          pane.style.display = 'none';
+          if (selectedClientId && workspace) workspace.style.display = '';
+          else if (emptyEl) emptyEl.style.display = 'flex';
+          return;
+        }
+
+        if (workspace) workspace.style.display = 'none';
+        if (emptyEl) emptyEl.style.display = 'none';
+        pane.style.display = 'block';
+        await window.loadDomainApprovals();
+      };
+
+      window.approveDomainOrder = async function (orderId, domain) {
+        if (!confirm(`Approve and register ${domain} (${orderId}) now? This will execute live registration.`)) return;
+        showDomainApprovalNotice(`Registering ${domain} (${orderId})... please wait.`, false);
+        try {
+          const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}/approve`, { method: 'POST' });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            showDomainApprovalNotice(`Error approving ${domain}: ${data.error || 'Registration failed.'}`, true);
+          } else {
+            showDomainApprovalNotice(`✓ ${domain} (${orderId}) approved and registered successfully!`, false);
+          }
+          await window.loadDomainApprovals();
+        } catch (e) {
+          showDomainApprovalNotice(`Network error: ${e.message}`, true);
+        }
+      };
+
+      window.rejectDomainOrder = async function (orderId, domain) {
+        const reason = prompt(`Reject ${domain} (${orderId})? Optional reason:`, 'Declined by administrator');
+        if (reason === null) return;
+        try {
+          const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}/reject`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reason })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            showDomainApprovalNotice(`Error rejecting ${domain}: ${data.error || 'Failed.'}`, true);
+          } else {
+            showDomainApprovalNotice(`Order ${orderId} (${domain}) rejected.`, false);
+          }
+          await window.loadDomainApprovals();
+        } catch (e) {
+          showDomainApprovalNotice(`Network error: ${e.message}`, true);
+        }
+      };
+
+      setTimeout(() => { window.loadDomainApprovals && window.loadDomainApprovals(); }, 500);
+      setInterval(() => {
+        const pane = document.getElementById('domainApprovalsPane');
+        if (pane && pane.style.display !== 'none') window.loadDomainApprovals();
+      }, 5000);
 
       async function fetchApplications() {
         try {

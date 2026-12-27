@@ -153,6 +153,74 @@ router.get('/orders/:orderId', async (req, res, next) => {
 });
 
 /**
+ * POST /api/admin/orders/:orderId/approve
+ * Approves a pending domain order and executes live registration + Cloudflare DNS provisioning.
+ */
+router.post('/orders/:orderId/approve', async (req, res, next) => {
+  try {
+    const order = await orderStore.getOrderById(req.params.orderId);
+    if (!order) {
+      return res.status(404).json({ success: false, error: 'Order not found.' });
+    }
+
+    if (order.status === 'ACTIVE') {
+      return res.json({ success: true, order, message: `Order ${order.orderId} is already ACTIVE.` });
+    }
+
+    if (!['PENDING_ADMIN_APPROVAL', 'PENDING'].includes(order.status)) {
+      return res.status(400).json({
+        success: false,
+        error: `Order ${order.orderId} cannot be approved from status "${order.status}".`,
+      });
+    }
+
+    const { executeDomainRegistration } = require('./orders');
+    const result = await executeDomainRegistration(order);
+    res.json({
+      success: true,
+      message: `Order ${order.orderId} (${order.domain}) approved and registered!`,
+      ...result,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * POST /api/admin/orders/:orderId/reject
+ * Rejects a pending domain order without calling the registrar.
+ */
+router.post('/orders/:orderId/reject', async (req, res, next) => {
+  try {
+    const order = await orderStore.getOrderById(req.params.orderId);
+    if (!order) {
+      return res.status(404).json({ success: false, error: 'Order not found.' });
+    }
+
+    if (order.status === 'ACTIVE') {
+      return res.status(400).json({ success: false, error: 'Cannot reject an already ACTIVE domain order.' });
+    }
+
+    const reason = (req.body && req.body.reason ? String(req.body.reason).trim() : '') || 'Order declined by administrator.';
+    await orderStore.updateOrder(order.orderId, {
+      status: 'REJECTED',
+      paymentStatus: 'CANCELLED',
+      rejectionReason: reason,
+    });
+    await orderStore.addLog(order.orderId, 'REJECTED', `Order rejected by admin: ${reason}`);
+
+    const updated = await orderStore.getOrderById(order.orderId);
+    res.json({
+      success: true,
+      message: `Order ${order.orderId} (${order.domain}) rejected.`,
+      order: updated,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
  * POST /api/admin/orders/:orderId/sync
  * Syncs domain status, expiry, and registrar state via HostyIndia sync/info actions.
  */

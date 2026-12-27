@@ -44,6 +44,8 @@ class OrderStore {
       idempotencyKey: doc.idempotency_key,
       orderTokenHash: doc.order_token_hash || (doc.secret_token ? hashToken(doc.secret_token) : null),
       wholesaleCost: doc.wholesale_cost || 0,
+      approvalExpiresAt: doc.approval_expires_at || null,
+      rejectionReason: doc.rejection_reason || null,
       logs: Array.isArray(doc.logs)
         ? doc.logs
         : (doc.logs_json ? JSON.parse(doc.logs_json) : []),
@@ -80,6 +82,8 @@ class OrderStore {
       logs: order.logs || [],
       order_token_hash: order.orderTokenHash || (order.secretToken ? hashToken(order.secretToken) : null),
       wholesale_cost: order.wholesaleCost || 0,
+      approval_expires_at: order.approvalExpiresAt || null,
+      rejection_reason: order.rejectionReason || null,
     };
   }
 
@@ -116,6 +120,8 @@ class OrderStore {
     zoneId = null,
     dnsStatus = 'NOT_STARTED',
     orderToken = null,
+    status = 'PENDING',
+    approvalExpiresAt = null,
   }) {
     const cleanDomain = domain.trim().toLowerCase();
     const orderId = 'ORD-WN-' + Math.floor(10000 + Math.random() * 90000);
@@ -154,8 +160,10 @@ class OrderStore {
       currency: currency || 'INR',
       paymentStatus,
       paymentMethod,
-      status: 'PENDING',
+      status,
       dnsStatus: dnsStatus || 'NOT_STARTED',
+      approvalExpiresAt,
+      rejectionReason: null,
       registrarRef: null,
       zoneId: zoneId || null,
       nameservers: (Array.isArray(nameservers) && nameservers.length > 0) ? nameservers : [],

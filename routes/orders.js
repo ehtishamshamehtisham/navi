@@ -354,6 +354,8 @@ router.post('/checkout', optionalCustomerAuth, async (req, res, next) => {
       console.warn('[Checkout] Customer token issuance notice:', e.message);
     }
 
+    const approvalExpiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+
     const order = await orderStore.createOrder({
       customerId: resolvedCustomerId,
       ticketId,
@@ -365,226 +367,223 @@ router.post('/checkout', optionalCustomerAuth, async (req, res, next) => {
       taxAmount: 0.00,
       totalAmount,
       currency: 'INR',
-      paymentStatus: 'PAID',
-      paymentMethod: 'Reseller Wallet Allocation',
+      paymentStatus: 'PENDING',
+      paymentMethod: 'Admin Approval Queue',
+      status: 'PENDING_ADMIN_APPROVAL',
+      approvalExpiresAt,
       idempotencyKey: lockKey,
-      nameservers: [], // Will be populated with assigned Cloudflare nameservers post-registration
+      nameservers: [],
       zoneId: null,
     });
 
-    // 9. Submit registration ONCE to HostyIndia gateway WITHOUT nameservers
-    await orderStore.updateOrder(order.orderId, { status: 'PROCESSING' });
-    await orderStore.addLog(order.orderId, 'PROCESSING', `Submitting registration request to HostyIndia gateway (automatic default registrar nameservers)`);
-
-    let regResponse;
-    try {
-      regResponse = await hostyIndiaService.registerDomain({
-        domain: cleanDomain,
-        years,
-        registrant,
-      });
-    } catch (regErr) {
-      if (regErr.code === 'GATEWAY_TIMEOUT') {
-        // Critical safeguard: Never blindly retry a registration after a timeout.
-        await orderStore.updateOrder(order.orderId, { status: 'UNKNOWN' });
-        await orderStore.addLog(order.orderId, 'UNKNOWN', 'Registry gateway timed out. Registration status unknown. Reconcile via registrar recovery without duplicate charges.');
-        orderStore.releaseLock(lockKey);
-        return res.status(504).json({
-          success: false,
-          error: 'Registry gateway timed out during registration. Order recorded with status UNKNOWN. WebNavi will reconcile status via registrar recovery without duplicate charges.',
-          orderId: order.orderId,
-          status: 'UNKNOWN',
-          domain: cleanDomain,
-          recoveryUrl: `/api/orders/${order.orderId}/recover`,
-        });
-      }
-
-      // Non-timeout registration failure
-      await orderStore.updateOrder(order.orderId, { status: 'FAILED' });
-      await orderStore.addLog(order.orderId, 'FAILED', `Registration failed at HostyIndia: ${regErr.message}`);
-      orderStore.releaseLock(lockKey);
-
-      return res.status(regErr.statusCode || 500).json({
-        success: false,
-        error: regErr.message || 'Domain registration failed at registrar gateway.',
-        orderId: order.orderId,
-        status: 'FAILED',
-        code: regErr.code || 'REGISTRATION_FAILED',
-        details: regErr.details,
-      });
-    }
-
-    // 10. Confirm successful registration through HostyIndia
-    // Safeguard: Never mark registration successful without HostyIndia confirmation.
-    if (!regResponse || regResponse.success !== true) {
-      await orderStore.updateOrder(order.orderId, { status: 'FAILED' });
-      orderStore.releaseLock(lockKey);
-      return res.status(502).json({
-        success: false,
-        error: 'HostyIndia did not return successful confirmation of registration.',
-        orderId: order.orderId,
-        status: 'FAILED',
-      });
-    }
-
-    // 11. Domain registration is CONFIRMED by HostyIndia — Mark order ACTIVE in persistent storage
-    const now = new Date();
-    const expiresAt = new Date(now);
-    expiresAt.setFullYear(expiresAt.getFullYear() + (parseInt(years, 10) || 1));
-
-    const registrarRef = regResponse.domain_id
-      ? `HI-DOM-${regResponse.domain_id}`
-      : (regResponse.order_id ? `HI-ORD-${regResponse.order_id}` : `HI-CONFIRMED-${Date.now()}`);
-
-    await orderStore.updateOrder(order.orderId, {
-      status: 'ACTIVE',
-      dnsStatus: 'NOT_STARTED',
-      registrarRef,
-      registeredAt: now.toISOString(),
-      expiresAt: expiresAt.toISOString(),
-      lastSyncedAt: now.toISOString(),
-    });
-
-    await orderStore.addLog(order.orderId, 'ACTIVE', `Registration confirmed by HostyIndia. Reference: ${registrarRef}. Domain active until ${expiresAt.toISOString()}. DNS initialization pending.`);
-
-    // 12. ONLY AFTER confirmed registration, provision or retrieve Cloudflare DNS Zone
-    // CRITICAL ARCHITECTURE RULE: Never mark a confirmed registration as FAILED because Cloudflare fails!
-    let cfZone = null;
-    let cfError = null;
-    let assignedNs = [];
-    let nsSyncResult = null;
-
-    try {
-      console.log(`[Checkout] Domain confirmed active. Provisioning Cloudflare DNS zone for "${cleanDomain}"`);
-      cfZone = await cloudflareService.createZone(cleanDomain);
-
-      if (cfZone && Array.isArray(cfZone.nameServers) && cfZone.nameServers.length >= 2) {
-        assignedNs = cfZone.nameServers.map((s) => s.trim().toLowerCase()).filter(Boolean);
-
-        // Update persistent store with Cloudflare zone details
-        await orderStore.updateOrder(order.orderId, {
-          zoneId: cfZone.zoneId,
-          nameservers: [assignedNs[0], assignedNs[1]],
-          dnsStatus: 'PENDING_APPROVAL',
-        });
-
-        await dnsStore.upsertZone({
-          zoneId: cfZone.zoneId,
-          domain: cleanDomain,
-          orderId: order.orderId,
-          customerId: order.customerId,
-          status: cfZone.status || 'pending',
-          nameServers: [assignedNs[0], assignedNs[1]],
-          approvalStatus: 'NOT_SUBMITTED',
-        });
-        await dnsStore.addLog(cleanDomain, 'ZONE_PROVISIONED', `Cloudflare zone ${cfZone.zoneId} provisioned with nameservers: ${assignedNs[0]}, ${assignedNs[1]}`);
-
-        // Submit nameserver delegation change to HostyIndia save_nameservers API
-        try {
-          nsSyncResult = await nameserverSync.submitNameservers({
-            domain: cleanDomain,
-            confirmAction: true,
-            origin: 'checkout',
-          });
-          console.log(`[Checkout] Nameserver change submitted to HostyIndia for "${cleanDomain}": ${nsSyncResult.approvalStatus}`);
-        } catch (nsErr) {
-          console.warn(`[Checkout] Nameserver delegation submission notice for ${cleanDomain}:`, nsErr.message);
-          await orderStore.addLog(order.orderId, 'NS_NOTICE', `Nameserver delegation notice: ${nsErr.message}`);
-        }
-      } else {
-        throw new Error('Cloudflare did not return at least 2 valid assigned nameservers.');
-      }
-    } catch (dnsErr) {
-      cfError = dnsErr;
-      console.warn(`[Checkout] Cloudflare DNS zone provisioning deferred for "${cleanDomain}":`, dnsErr.message);
-
-      // Registration remains ACTIVE! Record deferred state in order and DNS store
-      await orderStore.updateOrder(order.orderId, {
-        dnsStatus: 'DEFERRED',
-      });
-      await orderStore.addLog(order.orderId, 'DNS_PENDING', `Cloudflare DNS setup deferred: ${dnsErr.message}. Domain registration remains ACTIVE. Retry via /setup-dns without duplicate charges.`);
-
-      await dnsStore.upsertZone({
-        domain: cleanDomain,
-        orderId: order.orderId,
-        customerId: order.customerId,
-        approvalStatus: 'FAILED',
-        status: 'pending',
-      });
-      await dnsStore.addLog(cleanDomain, 'DNS_PROVISION_DEFERRED', `Cloudflare setup deferred: ${dnsErr.message}`);
-    }
-
-    // Link registrarRef in dnsStore
-    await dnsStore.updateZone(cleanDomain, {
-      orderId: order.orderId,
-      customerId: order.customerId,
-      registrarRef,
-    });
-
+    await orderStore.addLog(order.orderId, 'PENDING_ADMIN_APPROVAL', `Order queued for Admin approval (5-minute window until ${approvalExpiresAt}).`);
     orderStore.releaseLock(lockKey);
 
-    const updatedOrder = await orderStore.getOrderById(order.orderId);
+    await emailService.sendOwnerActivityAlert({
+      event: 'Domain Order Pending Approval',
+      fullName: targetFullName || targetEmail,
+      email: targetEmail,
+      phone: registrant && registrant.phone ? registrant.phone : '',
+      details: `Domain: ${order.domain} | Order ID: ${order.orderId} | Amount: ₹${totalAmount} | Approve in /admin within 5 minutes.`,
+    }).catch((e) => console.warn('[Orders] Owner approval alert notice:', e.message));
 
-    // Dispatch transactional order confirmation email & admin alert (awaited for Vercel serverless)
-    await Promise.allSettled([
-      targetEmail
-        ? emailService.sendOrderConfirmationEmail({
-            email: targetEmail,
-            fullName: targetFullName || targetEmail,
-          }, { ...updatedOrder, orderToken: order.orderToken }).catch((e) => console.warn('[Orders] Confirmation email notice:', e.message))
-        : Promise.resolve(),
-      emailService.sendOwnerActivityAlert({
-        event: 'Domain Purchased',
-        fullName: targetFullName || targetEmail,
-        email: targetEmail,
-        phone: registrant && registrant.phone ? registrant.phone : '',
-        details: `Domain: ${order.domain} | Order ID: ${order.orderId} | Amount: ₹${totalAmount} | Registrar Ref: ${updatedOrder.registrarRef || 'Confirmed'}`,
-      }).catch((e) => console.warn('[Orders] Admin alert email notice:', e.message)),
-    ]);
-    const zoneRecord = await dnsStore.getZoneByDomain(cleanDomain);
-    const customerFacing = nsSyncResult
-      ? nsSyncResult.customerFacing
-      : (cfError
-        ? {
-            label: 'Nameserver setup requested',
-            badge: 'DNS_PENDING',
-            badgeColor: '#ffd43b',
-            description: 'Domain registration confirmed active. Cloudflare DNS zone setup is queued for automatic retry.',
-            isDnsActive: false,
-          }
-        : nameserverSync.getCustomerFacingState(zoneRecord));
-
-    res.json({
+    return res.json({
       success: true,
+      pendingApproval: true,
+      status: 'PENDING_ADMIN_APPROVAL',
       orderId: order.orderId,
       domain: order.domain,
-      status: 'ACTIVE',
-      dnsStatus: updatedOrder.dnsStatus || 'PENDING_APPROVAL',
-      registrarRef: updatedOrder.registrarRef,
-      registeredAt: updatedOrder.registeredAt,
-      expiresAt: updatedOrder.expiresAt,
-      zoneId: cfZone ? cfZone.zoneId : null,
-      nameservers: assignedNs.length > 0 ? [assignedNs[0], assignedNs[1]] : updatedOrder.nameservers,
-      dnsConfigured: Boolean(cfZone && !cfError),
-      dnsApprovalStatus: nsSyncResult ? nsSyncResult.approvalStatus : (cfError ? 'FAILED' : 'PENDING_APPROVAL'),
-      nameserverApprovalStatus: nsSyncResult ? nsSyncResult.approvalStatus : (cfError ? 'FAILED' : 'PENDING_APPROVAL'),
-      customerFacing,
-      retryDnsUrl: `/api/orders/${order.orderId}/setup-dns`,
-      invoiceUrl: `/api/orders/${order.orderId}/invoice?token=${order.orderToken}`,
+      approvalExpiresAt,
+      expiresInSeconds: 300,
       customerToken: generatedCustomerToken,
       orderToken: order.orderToken,
-      message: cfError
-        ? `Domain ${order.domain} registered successfully! Cloudflare DNS provisioning deferred for retry without re-registering.`
-        : `Domain ${order.domain} registered successfully with Cloudflare nameservers! Nameservers submitted for registrar approval.`,
       customerAccountCreated,
       customerId: resolvedCustomerId,
-      order: updatedOrder,
+      message: `Order ${order.orderId} submitted for admin approval. Waiting up to 5 minutes for confirmation.`,
+      order,
     });
   } catch (err) {
     orderStore.releaseLock(lockKey);
     next(err);
   }
 });
+
+/**
+ * Executes actual HostyIndia registration + Cloudflare DNS provisioning for an approved order.
+ */
+async function executeDomainRegistration(order) {
+  const cleanDomain = order.domain.trim().toLowerCase();
+  const years = order.regPeriodYears || 1;
+  const registrant = order.registrant || {};
+  const targetEmail = (registrant.email || '').trim().toLowerCase();
+  const targetFullName = `${registrant.firstName || ''} ${registrant.lastName || ''}`.trim() || targetEmail;
+
+  await orderStore.updateOrder(order.orderId, { status: 'PROCESSING', paymentStatus: 'PAID' });
+  await orderStore.addLog(order.orderId, 'PROCESSING', `Admin approved order. Submitting registration request to registry gateway.`);
+
+  let regResponse;
+  try {
+    regResponse = await hostyIndiaService.registerDomain({
+      domain: cleanDomain,
+      years,
+      registrant,
+    });
+  } catch (regErr) {
+    if (regErr.code === 'GATEWAY_TIMEOUT') {
+      await orderStore.updateOrder(order.orderId, { status: 'UNKNOWN' });
+      await orderStore.addLog(order.orderId, 'UNKNOWN', 'Registry gateway timed out. Reconcile via registrar recovery without duplicate charges.');
+      const err = new Error('Registry gateway timed out during registration. Order recorded as UNKNOWN.');
+      err.statusCode = 504;
+      err.code = 'GATEWAY_TIMEOUT';
+      throw err;
+    }
+
+    await orderStore.updateOrder(order.orderId, { status: 'FAILED', rejectionReason: regErr.message });
+    await orderStore.addLog(order.orderId, 'FAILED', `Registration failed at gateway: ${regErr.message}`);
+    const err = new Error(regErr.message || 'Domain registration failed at registrar gateway.');
+    err.statusCode = regErr.statusCode || 500;
+    err.code = regErr.code || 'REGISTRATION_FAILED';
+    throw err;
+  }
+
+  if (!regResponse || regResponse.success !== true) {
+    await orderStore.updateOrder(order.orderId, { status: 'FAILED', rejectionReason: 'Registry did not confirm registration.' });
+    const err = new Error('Registry did not return successful confirmation of registration.');
+    err.statusCode = 502;
+    throw err;
+  }
+
+  const now = new Date();
+  const expiresAt = new Date(now);
+  expiresAt.setFullYear(expiresAt.getFullYear() + (parseInt(years, 10) || 1));
+
+  const registrarRef = regResponse.domain_id
+    ? `HI-DOM-${regResponse.domain_id}`
+    : (regResponse.order_id ? `HI-ORD-${regResponse.order_id}` : `HI-CONFIRMED-${Date.now()}`);
+
+  await orderStore.updateOrder(order.orderId, {
+    status: 'ACTIVE',
+    paymentStatus: 'PAID',
+    dnsStatus: 'NOT_STARTED',
+    registrarRef,
+    registeredAt: now.toISOString(),
+    expiresAt: expiresAt.toISOString(),
+    lastSyncedAt: now.toISOString(),
+  });
+
+  await orderStore.addLog(order.orderId, 'ACTIVE', `Registration confirmed. Reference: ${registrarRef}. Domain active until ${expiresAt.toISOString()}.`);
+
+  let cfZone = null;
+  let cfError = null;
+  let assignedNs = [];
+  let nsSyncResult = null;
+
+  try {
+    cfZone = await cloudflareService.createZone(cleanDomain);
+
+    if (cfZone && Array.isArray(cfZone.nameServers) && cfZone.nameServers.length >= 2) {
+      assignedNs = cfZone.nameServers.map((s) => s.trim().toLowerCase()).filter(Boolean);
+
+      await orderStore.updateOrder(order.orderId, {
+        zoneId: cfZone.zoneId,
+        nameservers: [assignedNs[0], assignedNs[1]],
+        dnsStatus: 'PENDING_APPROVAL',
+      });
+
+      await dnsStore.upsertZone({
+        zoneId: cfZone.zoneId,
+        domain: cleanDomain,
+        orderId: order.orderId,
+        customerId: order.customerId,
+        status: cfZone.status || 'pending',
+        nameServers: [assignedNs[0], assignedNs[1]],
+        approvalStatus: 'NOT_SUBMITTED',
+      });
+      await dnsStore.addLog(cleanDomain, 'ZONE_PROVISIONED', `Cloudflare zone ${cfZone.zoneId} provisioned with nameservers: ${assignedNs[0]}, ${assignedNs[1]}`);
+
+      try {
+        nsSyncResult = await nameserverSync.submitNameservers({
+          domain: cleanDomain,
+          confirmAction: true,
+          origin: 'checkout',
+        });
+      } catch (nsErr) {
+        console.warn(`[Checkout] Nameserver delegation submission notice for ${cleanDomain}:`, nsErr.message);
+        await orderStore.addLog(order.orderId, 'NS_NOTICE', `Nameserver delegation notice: ${nsErr.message}`);
+      }
+    } else {
+      throw new Error('Cloudflare did not return at least 2 valid assigned nameservers.');
+    }
+  } catch (dnsErr) {
+    cfError = dnsErr;
+    console.warn(`[Checkout] Cloudflare DNS zone provisioning deferred for "${cleanDomain}":`, dnsErr.message);
+
+    await orderStore.updateOrder(order.orderId, { dnsStatus: 'DEFERRED' });
+    await orderStore.addLog(order.orderId, 'DNS_PENDING', `Cloudflare DNS setup deferred: ${dnsErr.message}. Domain registration remains ACTIVE.`);
+
+    await dnsStore.upsertZone({
+      domain: cleanDomain,
+      orderId: order.orderId,
+      customerId: order.customerId,
+      approvalStatus: 'FAILED',
+      status: 'pending',
+    });
+    await dnsStore.addLog(cleanDomain, 'DNS_PROVISION_DEFERRED', `Cloudflare setup deferred: ${dnsErr.message}`);
+  }
+
+  await dnsStore.updateZone(cleanDomain, {
+    orderId: order.orderId,
+    customerId: order.customerId,
+    registrarRef,
+  });
+
+  const updatedOrder = await orderStore.getOrderById(order.orderId);
+
+  await Promise.allSettled([
+    targetEmail
+      ? emailService.sendOrderConfirmationEmail({
+          email: targetEmail,
+          fullName: targetFullName || targetEmail,
+        }, { ...updatedOrder, orderToken: order.orderToken }).catch((e) => console.warn('[Orders] Confirmation email notice:', e.message))
+      : Promise.resolve(),
+    emailService.sendOwnerActivityAlert({
+      event: 'Domain Purchased (Approved)',
+      fullName: targetFullName || targetEmail,
+      email: targetEmail,
+      phone: registrant && registrant.phone ? registrant.phone : '',
+      details: `Domain: ${order.domain} | Order ID: ${order.orderId} | Amount: ₹${order.totalAmount} | Registrar Ref: ${updatedOrder.registrarRef || 'Confirmed'}`,
+    }).catch((e) => console.warn('[Orders] Admin alert email notice:', e.message)),
+  ]);
+
+  const zoneRecord = await dnsStore.getZoneByDomain(cleanDomain);
+  const customerFacing = nsSyncResult
+    ? nsSyncResult.customerFacing
+    : (cfError
+      ? {
+          label: 'Nameserver setup requested',
+          badge: 'DNS_PENDING',
+          badgeColor: '#ffd43b',
+          description: 'Domain registration confirmed active. Cloudflare DNS zone setup is queued for automatic retry.',
+          isDnsActive: false,
+        }
+      : nameserverSync.getCustomerFacingState(zoneRecord));
+
+  return {
+    success: true,
+    orderId: order.orderId,
+    domain: order.domain,
+    status: 'ACTIVE',
+    dnsStatus: updatedOrder.dnsStatus || 'PENDING_APPROVAL',
+    registrarRef: updatedOrder.registrarRef,
+    registeredAt: updatedOrder.registeredAt,
+    expiresAt: updatedOrder.expiresAt,
+    zoneId: cfZone ? cfZone.zoneId : null,
+    nameservers: assignedNs.length > 0 ? [assignedNs[0], assignedNs[1]] : updatedOrder.nameservers,
+    dnsConfigured: Boolean(cfZone && !cfError),
+    customerFacing,
+    order: updatedOrder,
+  };
+}
 
 /**
  * POST /api/orders/:orderId/recover
@@ -902,4 +901,5 @@ router.get('/customer/:customerId', async (req, res, next) => {
 });
 
 module.exports = router;
+module.exports.executeDomainRegistration = executeDomainRegistration;
 
