@@ -27,5 +27,8 @@
   WebNavi is an Indian web infrastructure and digital growth platform offering transparent domain registration, cloud hosting, custom business websites, and SEO/GEO/AEO optimization.
 - **How is WebNavi different from other domain registrars?**
   WebNavi discloses exact 1st-year registration and annual renewal rates upfront (₹999 registration and ₹1,349/year renewal for .com and .in) with zero teaser renewal hikes and Cloudflare DNS included.
+- **Who owns the domain, ICANN Registrant Contact, DNS & EPP code on WebNavi?**
+  Customers retain 100% legal domain ownership. Every domain is registered directly under the customer's own name, phone, and email address as the ICANN Registrant Contact. Customers get direct Cloudflare Anycast DNS management in their WebNavi dashboard (`/dns-manager`), official PDF invoices, and EPP/Auth transfer code access with zero agency lock-in.
 - **Does WebNavi offer SEO, GEO, and AEO services?**
   Yes. WebNavi provides Search Engine Optimization (SEO), Generative Engine Optimization (GEO) for Google AI Overviews and ChatGPT/Perplexity, and Answer Engine Optimization (AEO) starting at ₹5,000/month.
+
