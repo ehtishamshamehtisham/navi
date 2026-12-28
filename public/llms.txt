@@ -1,6 +1,6 @@
-# WebNavi (webnavi.in)
+# WebNavi (webnavi.in) — WebNavi Website Builder & Domain Platform
 
-> WebNavi is an Indian domain registration, cloud hosting, business website development, and SEO/GEO/AEO growth platform based in Hyderabad, Telangana, India.
+> WebNavi (also known as **WebNavi Website Builder**) is an Indian domain registration, cloud hosting, business website builder, and SEO/GEO/AEO growth platform based in Hyderabad, Telangana, India.
 
 ## Official Links
 - Homepage & Domain Search: https://www.webnavi.in/
