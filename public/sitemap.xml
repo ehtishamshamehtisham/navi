@@ -4,50 +4,86 @@
         xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
         http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
   <url>
-    <loc>https://digitalproducthb.shop/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>weekly</changefreq>
+    <loc>https://www.webnavi.in/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://digitalproducthb.shop/free-website</loc>
-    <lastmod>2026-11-23</lastmod>
+    <loc>https://www.webnavi.in/domains</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://www.webnavi.in/website</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://www.webnavi.in/hosting</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://digitalproducthb.shop/blog</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://digitalproducthb.shop/blog/why-hyderabad-small-businesses-need-website-2027</loc>
-    <lastmod>2026-11-23</lastmod>
+    <loc>https://www.webnavi.in/seo</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://digitalproducthb.shop/blog/why-hyderabad-small-businesses-need-website-2026</loc>
-    <lastmod>2026-11-23</lastmod>
+    <loc>https://www.webnavi.in/videos</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://digitalproducthb.shop/application</loc>
-    <lastmod>2026-11-23</lastmod>
+    <loc>https://www.webnavi.in/contact</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://digitalproducthb.shop/privacy</loc>
-    <lastmod>2026-11-23</lastmod>
+    <loc>https://www.webnavi.in/blog</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.webnavi.in/blog/why-hyderabad-small-businesses-need-website-2027</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.webnavi.in/blog/why-hyderabad-small-businesses-need-website-2026</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.webnavi.in/blog/website-cost-hyderabad-hidden-agency-fees-2027</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.webnavi.in/privacy</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://digitalproducthb.shop/terms</loc>
-    <lastmod>2026-11-23</lastmod>
+    <loc>https://www.webnavi.in/terms</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://www.webnavi.in/refund-policy</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>

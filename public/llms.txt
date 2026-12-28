@@ -1,0 +1,31 @@
+# WebNavi (webnavi.in)
+
+> WebNavi is an Indian domain registration, cloud hosting, business website development, and SEO/GEO/AEO growth platform based in Hyderabad, Telangana, India.
+
+## Official Links
+- Homepage & Domain Search: https://www.webnavi.in/
+- Business Website Packages: https://www.webnavi.in/website
+- Cloud Hosting: https://www.webnavi.in/hosting
+- SEO / GEO / AEO Services: https://www.webnavi.in/seo
+- Brand & Promotional Videos: https://www.webnavi.in/videos
+- Contact & Support: https://www.webnavi.in/contact
+
+## Core Services & Transparent Pricing
+1. **Direct Registry Domain Registration**
+   - `.com` and `.in` domains: ₹999 first year, ₹1,349/year renewal (no hidden renewal traps).
+   - Live 1st-year vs renewal price comparison against GoDaddy, Hostinger, and Namecheap.
+   - Authoritative Cloudflare Anycast DNS management included.
+2. **Business Website Development**
+   - Starter (₹7,000), Growth (₹15,000 — includes domain), and Enterprise (₹25,000 — includes domain), each with 1-year customer support and foundational SEO/GEO/AEO setup.
+3. **Managed Cloud Hosting**
+   - High-speed NVMe cloud hosting with Cloudflare SSL for WebNavi website clients.
+4. **SEO, GEO & AEO Growth Plans**
+   - Monthly plans at ₹5,000, ₹12,000, and ₹19,000/month covering Google Search (SEO), AI Overviews & LLM citations (GEO), and Answer Engine Optimization (AEO).
+
+## Frequently Asked Questions (AEO)
+- **What is WebNavi (webnavi.in)?**
+  WebNavi is an Indian web infrastructure and digital growth platform offering transparent domain registration, cloud hosting, custom business websites, and SEO/GEO/AEO optimization.
+- **How is WebNavi different from other domain registrars?**
+  WebNavi discloses exact 1st-year registration and annual renewal rates upfront (₹999 registration and ₹1,349/year renewal for .com and .in) with zero teaser renewal hikes and Cloudflare DNS included.
+- **Does WebNavi offer SEO, GEO, and AEO services?**
+  Yes. WebNavi provides Search Engine Optimization (SEO), Generative Engine Optimization (GEO) for Google AI Overviews and ChatGPT/Perplexity, and Answer Engine Optimization (AEO) starting at ₹5,000/month.
