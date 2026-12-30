@@ -268,6 +268,17 @@ app.get('/blog/:slug', (req, res, next) => {
   next();
 });
 
+// Competitor comparison routes (/vs/godaddy, /vs/hostinger, /vs/namecheap)
+app.get('/vs/:slug', (req, res, next) => {
+  const fs = require('fs');
+  const slug = req.params.slug.replace(/\.html$/, '');
+  const filePath = path.join(__dirname, 'public', 'vs', `${slug}.html`);
+  if (fs.existsSync(filePath)) {
+    return res.sendFile(filePath);
+  }
+  next();
+});
+
 // Fallback to domains.html for frontend navigation
 app.use((req, res, next) => {
   if (req.method === 'GET' && !req.path.startsWith('/api/')) {
