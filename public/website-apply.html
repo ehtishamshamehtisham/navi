@@ -504,7 +504,9 @@
             submitBtn.disabled = false;
             submitBtn.innerHTML = "Submit Application &amp; Verify Email &rarr;";
             if (data.code === "ACCOUNT_EXISTS") {
-              errBox.innerHTML = `An account with this email already exists. <a href="/login" style="color:#ffd43b;text-decoration:underline;">Sign in here</a> first to submit.`;
+              errBox.innerHTML = `An account with this email already exists. <a href="/login" style="color:#ffd43b;text-decoration:underline;">Sign in here</a> or enter your existing password.`;
+            } else if (data.code === "INVALID_CREDENTIALS") {
+              errBox.innerHTML = `An account with this email already exists, but the password is incorrect. Please enter your existing password or <a href="/login" style="color:#ffd43b;text-decoration:underline;">sign in here</a>.`;
             } else {
               errBox.textContent = data.error || "Could not submit your application. Please try again.";
             }
@@ -514,7 +516,11 @@
 
           localStorage.setItem("webnavi_verify_context", isSignUpMode ? "signup" : "website");
           if (data.requiresVerification === false) {
-            window.location.href = isSignUpMode ? "/" : "/?submitted=website";
+            if (data.isReturningCustomer && !isSignUpMode) {
+              window.location.href = "/profile?projectAdded=1";
+            } else {
+              window.location.href = isSignUpMode ? "/" : "/?submitted=website";
+            }
             return;
           }
           document.getElementById("applyFormFields").style.display = "none";

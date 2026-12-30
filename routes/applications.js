@@ -54,6 +54,7 @@ router.post('/', optionalCustomerAuth, async (req, res, next) => {
   try {
     const formData = req.body || {};
     let accountCreated = false;
+    let isReturningCustomer = false;
     let customerId = null;
 
     const formEmail = (formData.email || '').trim().toLowerCase();
@@ -63,22 +64,49 @@ router.post('/', optionalCustomerAuth, async (req, res, next) => {
     if (isSameLoggedInCustomer) {
       // Authenticated customer with matching email: directly associate application
       customerId = req.customer.id;
+      isReturningCustomer = true;
     } else {
       const email = (formData.email || '').trim().toLowerCase();
       const accountPassword = formData.accountPassword || formData.password;
       const confirmPassword = formData.confirmPassword;
 
       if (email) {
-        const existing = await customerStore.findByEmail(email);
-        if (existing) {
-          return res.status(409).json({
-            success: false,
-            error: 'An account with this email address already exists. Please sign in to your WebNavi account to associate this application.',
-            code: 'ACCOUNT_EXISTS',
-          });
-        }
+        const existingWithHash = await customerStore.findByEmail(email, true);
+        if (existingWithHash) {
+          if (!accountPassword) {
+            return res.status(409).json({
+              success: false,
+              error: 'An account with this email address already exists. Please enter your existing password or sign in.',
+              code: 'ACCOUNT_EXISTS',
+            });
+          }
 
-        if (accountPassword) {
+          const isMatch = customerStore.verifyPassword(accountPassword, existingWithHash.password_hash);
+          if (!isMatch) {
+            return res.status(401).json({
+              success: false,
+              error: 'An account with this email already exists, but the password is incorrect. Please enter your existing password or sign in.',
+              code: 'INVALID_CREDENTIALS',
+            });
+          }
+
+          const { password_hash, ...safeExisting } = existingWithHash;
+          customerId = safeExisting.id;
+          activeCustomer = safeExisting;
+          isReturningCustomer = true;
+
+          const ip = req.ip || (req.socket ? req.socket.remoteAddress : '');
+          const userAgent = req.headers['user-agent'] || '';
+          const session = await customerStore.createSession(safeExisting.id, { ip, userAgent });
+
+          res.cookie('wn_customer_session', session.token, {
+            path: '/',
+            httpOnly: true,
+            sameSite: 'lax',
+            secure: process.env.NODE_ENV === 'production',
+            maxAge: session.durationDays * 24 * 3600 * 1000,
+          });
+        } else if (accountPassword) {
           if (accountPassword.length < 8) {
             return res.status(400).json({
               success: false,
@@ -172,10 +200,13 @@ router.post('/', optionalCustomerAuth, async (req, res, next) => {
       clientId: app.clientId,
       customerId: app.customerId || customerId,
       accountCreated,
+      isReturningCustomer,
       requiresVerification,
       customerToken,
       portalUrl: `/application/${app.clientId}`,
-      message: 'Application submitted successfully. We will review your details within 24–48 hours.',
+      message: isReturningCustomer
+        ? 'Additional website project added to your existing WebNavi account!'
+        : 'Application submitted successfully. We will review your details within 24–48 hours.',
       receivedAt: app.createdAt,
     });
   } catch (err) {

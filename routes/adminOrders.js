@@ -167,7 +167,7 @@ router.post('/orders/:orderId/approve', async (req, res, next) => {
       return res.json({ success: true, order, message: `Order ${order.orderId} is already ACTIVE.` });
     }
 
-    if (!['PENDING_ADMIN_APPROVAL', 'PENDING'].includes(order.status)) {
+    if (!['PENDING_ADMIN_APPROVAL', 'PENDING', 'FAILED'].includes(order.status)) {
       return res.status(400).json({
         success: false,
         error: `Order ${order.orderId} cannot be approved from status "${order.status}".`,

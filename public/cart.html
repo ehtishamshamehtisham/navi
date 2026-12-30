@@ -1643,7 +1643,11 @@
                       const noteEl = document.getElementById("pendingStatusNote");
                       if (noteEl) {
                         noteEl.style.color = "#f87171";
-                        noteEl.textContent = ord.rejectionReason || `Order ${ord.status.toLowerCase()}. Please contact support.`;
+                        const rawReason = ord.rejectionReason || "";
+                        const safeReason = /insufficient|balance|funds|wallet|hosty/i.test(rawReason)
+                          ? "Domain activation could not be completed automatically right now. Please contact WebNavi Admin / Support to complete your registration."
+                          : (rawReason || `Order ${ord.status.toLowerCase()}. Please contact support.`);
+                        noteEl.textContent = safeReason;
                       }
                       execBtn.disabled = false;
                       execBtn.innerHTML = "Confirm &amp; Register Domain";

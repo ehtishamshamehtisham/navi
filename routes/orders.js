@@ -322,26 +322,7 @@ router.post('/checkout', optionalCustomerAuth, async (req, res, next) => {
       }
     }
 
-    // 7. Check reseller wallet balance BEFORE registration
-    const wallet = await hostyIndiaService.getBalance();
-    console.log(`[Checkout] Reseller wallet balance: ₹${wallet.balance}, Wholesale Required: ₹${wholesaleRequired}`);
-
-    if (wallet.balance < wholesaleRequired) {
-      const deficit = wholesaleRequired - wallet.balance;
-      const deficitMsg = `Insufficient reseller wallet balance. Required wholesale: ₹ ${wholesaleRequired.toFixed(2)}, Available: ₹ ${wallet.balance.toFixed(2)}. Deficit: ₹ ${deficit.toFixed(2)}. Please add funds to your HostyIndia reseller wallet to complete registration.`;
-      orderStore.releaseLock(lockKey);
-
-      return res.status(402).json({
-        success: false,
-        error: deficitMsg,
-        code: 'INSUFFICIENT_FUNDS',
-        details: {
-          required: totalAmount,
-          available: wallet.balance,
-          deficit,
-        },
-      });
-    }
+    // 7. Queue order into 5-minute Admin Approval Queue (balance is checked only when Admin approves)
 
     // 8. Create order record in PENDING state
     // HostyIndia automatically assigns default registrar nameservers during initial registration.
@@ -417,9 +398,32 @@ async function executeDomainRegistration(order) {
   const registrant = order.registrant || {};
   const targetEmail = (registrant.email || '').trim().toLowerCase();
   const targetFullName = `${registrant.firstName || ''} ${registrant.lastName || ''}`.trim() || targetEmail;
+  const clientSafeFailureMsg = 'Domain activation could not be completed automatically right now. Please contact WebNavi Admin / Support to complete your registration.';
 
   await orderStore.updateOrder(order.orderId, { status: 'PROCESSING', paymentStatus: 'PAID' });
-  await orderStore.addLog(order.orderId, 'PROCESSING', `Admin approved order. Submitting registration request to registry gateway.`);
+  await orderStore.addLog(order.orderId, 'PROCESSING', `Admin approved order. Checking reseller balance and submitting registration request.`);
+
+  // Check HostyIndia reseller wallet balance against actual HostyIndia wholesale price ONLY when Admin approves
+  try {
+    const [wallet, avail] = await Promise.all([
+      hostyIndiaService.getBalance(),
+      hostyIndiaService.checkDomainAvailability(cleanDomain).catch(() => null),
+    ]);
+    const actualWholesale = Number((avail && avail.price) || order.wholesalePrice || order.regPrice || order.totalAmount || 0);
+    if (wallet && typeof wallet.balance === 'number' && actualWholesale > 0 && wallet.balance < actualWholesale) {
+      const deficit = actualWholesale - wallet.balance;
+      const adminBalanceMsg = `Insufficient HostyIndia reseller balance. Available: ₹${wallet.balance.toFixed(2)}, HostyIndia Price: ₹${actualWholesale.toFixed(2)} (Deficit: ₹${deficit.toFixed(2)}). Please add funds to your HostyIndia wallet and retry.`;
+      await orderStore.updateOrder(order.orderId, { status: 'FAILED', rejectionReason: clientSafeFailureMsg });
+      await orderStore.addLog(order.orderId, 'FAILED', adminBalanceMsg);
+      const err = new Error(adminBalanceMsg);
+      err.statusCode = 402;
+      err.code = 'INSUFFICIENT_FUNDS';
+      throw err;
+    }
+  } catch (balErr) {
+    if (balErr.code === 'INSUFFICIENT_FUNDS') throw balErr;
+    console.warn('[Admin Approve] Pre-check balance notice:', balErr.message);
+  }
 
   let regResponse;
   try {
@@ -438,11 +442,13 @@ async function executeDomainRegistration(order) {
       throw err;
     }
 
-    await orderStore.updateOrder(order.orderId, { status: 'FAILED', rejectionReason: regErr.message });
+    const isBalanceFailure = regErr.code === 'INSUFFICIENT_FUNDS' || /insufficient|balance|funds|wallet|credit/i.test(regErr.message || '');
+    const clientMsg = isBalanceFailure ? clientSafeFailureMsg : (regErr.message || clientSafeFailureMsg);
+    await orderStore.updateOrder(order.orderId, { status: 'FAILED', rejectionReason: clientMsg });
     await orderStore.addLog(order.orderId, 'FAILED', `Registration failed at gateway: ${regErr.message}`);
-    const err = new Error(regErr.message || 'Domain registration failed at registrar gateway.');
-    err.statusCode = regErr.statusCode || 500;
-    err.code = regErr.code || 'REGISTRATION_FAILED';
+    const err = new Error(isBalanceFailure ? `Insufficient HostyIndia reseller balance: ${regErr.message}` : (regErr.message || 'Domain registration failed at registrar gateway.'));
+    err.statusCode = isBalanceFailure ? 402 : (regErr.statusCode || 500);
+    err.code = isBalanceFailure ? 'INSUFFICIENT_FUNDS' : (regErr.code || 'REGISTRATION_FAILED');
     throw err;
   }
 
