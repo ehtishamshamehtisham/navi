@@ -25,19 +25,27 @@
   <link rel="stylesheet" href="/css/style.css">
   <style>
     html, body { overflow-x: hidden; max-width: 100%; }
-    .art-wrap { max-width: 840px; margin: 0 auto; padding: 3rem 1.25rem 4rem; color: #d7e0db; line-height: 1.75; }
+    .art-wrap { max-width: 860px; margin: 0 auto; padding: 3rem 1.25rem 4rem; color: #d7e0db; line-height: 1.78; font-size: 1rem; }
     .art-pill { display: inline-block; padding: 0.3rem 0.85rem; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; font-family: var(--font-mono); background: rgba(0,229,153,0.1); border: 1px solid rgba(0,229,153,0.3); color: #00e599; margin-bottom: 1rem; text-transform: uppercase; }
-    .art-h1 { font-size: clamp(1.8rem, 4vw, 2.65rem); font-weight: 900; color: #fff; line-height: 1.18; margin: 0 0 1rem; }
-    .art-lead { background: #061811; border: 1px solid rgba(0,229,153,0.4); border-radius: 14px; padding: 1.35rem 1.5rem; margin-bottom: 2rem; font-size: 1rem; }
-    .art-h2 { font-size: 1.45rem; font-weight: 800; color: #fff; margin: 2.25rem 0 0.85rem; }
-    .art-table-wrap { overflow-x: auto; border: 1px solid #1a3c2f; border-radius: 14px; background: #061811; margin: 1.5rem 0; }
-    .art-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; color: #d7e0db; min-width: 560px; }
-    .art-table caption { padding: 0.85rem 1.15rem; text-align: left; font-weight: 700; color: #00e599; font-family: var(--font-mono); font-size: 0.78rem; border-bottom: 1px solid #143326; }
-    .art-table th, .art-table td { padding: 0.8rem 1.15rem; border-bottom: 1px solid #143326; text-align: left; vertical-align: top; }
+    .art-h1 { font-size: clamp(1.85rem, 4vw, 2.75rem); font-weight: 900; color: #fff; line-height: 1.18; margin: 0 0 1.15rem; }
+    .art-meta { font-size: 0.84rem; color: #8da69b; margin-bottom: 1.5rem; font-family: var(--font-mono); }
+    .art-lead { background: #061811; border: 1px solid rgba(0,229,153,0.4); border-radius: 14px; padding: 1.45rem 1.6rem; margin-bottom: 2.25rem; font-size: 1.02rem; }
+    .art-toc { background: #04120c; border: 1px solid #143326; border-radius: 14px; padding: 1.25rem 1.5rem; margin-bottom: 2.5rem; }
+    .art-toc h2 { font-size: 1rem; color: #00e599; margin: 0 0 0.65rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+    .art-toc ol { margin: 0; padding-left: 1.25rem; line-height: 1.85; font-size: 0.92rem; }
+    .art-toc a { color: #d7e0db; text-decoration: none; }
+    .art-toc a:hover { color: #00e599; text-decoration: underline; }
+    .art-h2 { font-size: 1.55rem; font-weight: 800; color: #fff; margin: 2.6rem 0 0.9rem; border-bottom: 1px solid #143326; padding-bottom: 0.45rem; }
+    .art-h3 { font-size: 1.15rem; font-weight: 700; color: #ffd43b; margin: 1.5rem 0 0.5rem; }
+    .art-table-wrap { overflow-x: auto; border: 1px solid #1a3c2f; border-radius: 14px; background: #061811; margin: 1.5rem 0 2rem; }
+    .art-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; color: #d7e0db; min-width: 580px; }
+    .art-table caption { padding: 0.9rem 1.15rem; text-align: left; font-weight: 700; color: #00e599; font-family: var(--font-mono); font-size: 0.78rem; border-bottom: 1px solid #143326; }
+    .art-table th, .art-table td { padding: 0.82rem 1.15rem; border-bottom: 1px solid #143326; text-align: left; vertical-align: top; }
     .art-table thead th { background: #04120c; color: #fff; }
-    .art-card { background: #061811; border: 1px solid #1a3c2f; border-radius: 14px; padding: 1.35rem 1.5rem; margin-bottom: 1rem; }
-    .art-card h3 { color: #fff; font-size: 1.05rem; margin: 0 0 0.45rem; }
-    .art-list { margin: 0.5rem 0 0; padding-left: 1.25rem; line-height: 1.75; }
+    .art-card { background: #061811; border: 1px solid #1a3c2f; border-radius: 14px; padding: 1.35rem 1.5rem; margin-bottom: 1.1rem; }
+    .art-card h3 { color: #fff; font-size: 1.06rem; margin: 0 0 0.45rem; }
+    .art-list { margin: 0.5rem 0 1rem; padding-left: 1.3rem; line-height: 1.8; }
+    .art-cta-box { margin: 2.75rem 0; padding: 2rem 1.5rem; background: linear-gradient(135deg, rgba(0,229,153,0.09), #04120c); border: 1px solid rgba(0,229,153,0.4); border-radius: 16px; text-align: center; }
     @media (max-width: 480px) { .footer-sublinks { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
   </style>
 </head>
@@ -60,17 +68,37 @@
   </header>
 
   <main class="art-wrap">
-    <div class="art-pill">2027 WEB DESIGN &amp; DOMAIN GUIDE</div>
+    <div class="art-pill">2027 PILLAR GUIDE &bull; HYDERABAD &amp; INDIA</div>
     <h1 class="art-h1">Best Web Design in Hyderabad &amp; India (2027 Pricing, Speed &amp; Ownership Guide)</h1>
+    <div class="art-meta">Updated Jan 2, 2027 &bull; WebNavi Engineering &bull; 10 Min Read</div>
 
     <div class="art-lead">
-      <strong>Direct Answer:</strong> In 2027, professional small-business <strong>web design</strong> in Hyderabad and across India costs <strong>₹7,000 to ₹25,000 one-time</strong> on <a href="/" style="color:#00e599;">WebNavi (webnavi.in)</a>—compared to ₹15,000–₹80,000+ charged by traditional agencies with hidden renewal retainers. Every WebNavi build includes mobile-first speed, WhatsApp lead routing, Cloudflare SSL, full ICANN domain ownership (<code>.com</code> and <code>.in</code> at <a href="/domains" style="color:#00e599;">₹999/yr, flat ₹1,349/yr renewal</a>), and built-in SEO, GEO, and AEO structure so your business ranks on Google Search, Google Maps, and AI Overviews.
+      <strong>Direct Answer:</strong> In 2027, professional small-business <strong>web design</strong> in Hyderabad and across India costs <strong>₹7,000 to ₹25,000 one-time</strong> on <a href="/" style="color:#00e599;">WebNavi (webnavi.in)</a>—compared to ₹15,000–₹80,000+ charged by traditional agencies with recurring annual retainers. Every WebNavi website includes mobile-first speed, 1-tap WhatsApp lead routing, Cloudflare SSL, full ICANN domain ownership (<code>.com</code> and <code>.in</code> at <a href="/domains" style="color:#00e599;">₹999/yr, flat ₹1,349/yr renewal</a>), 1-year customer support, and built-in SEO, GEO, and AEO structure so your business ranks on Google Search, Google Maps, and AI Overviews.
     </div>
 
-    <h2 class="art-h2">How Much Does Web Design Cost in Hyderabad in 2027?</h2>
+    <nav class="art-toc" aria-label="Table of contents">
+      <h2>In This 2027 Web Design Guide</h2>
+      <ol>
+        <li><a href="#pricing">How Much Does Web Design Cost in Hyderabad in 2027?</a></li>
+        <li><a href="#traps">The 6 Hidden Traps in Agency &amp; DIY Web Design Quotes</a></li>
+        <li><a href="#packages">WebNavi Web Design Packages Compared (₹7K / ₹15K / ₹25K)</a></li>
+        <li><a href="#industries">Industry Blueprints: Clinics, Restaurants, Boutiques &amp; B2B</a></li>
+        <li><a href="#ranking">How Modern Web Design Ranks #1 on Google &amp; AI Search (SEO + GEO + AEO)</a></li>
+        <li><a href="#domains">Domain Ownership &amp; Registrar Math: GoDaddy vs Hostinger vs Namecheap vs WebNavi</a></li>
+        <li><a href="#areas">Areas We Serve Across Hyderabad &amp; Telangana</a></li>
+        <li><a href="#checklist">7-Step Launch Checklist Before Paying Any Web Designer</a></li>
+        <li><a href="#faq">Frequently Asked Questions About Web Design in Hyderabad</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="pricing" class="art-h2">1. How Much Does Web Design Cost in Hyderabad in 2027?</h2>
     <p>
-      Most business owners searching for <code>webdesign</code> in Hyderabad face two extremes: cheap templates that load slowly and never rank on Google, or bloated agency quotes with recurring annual lock-in. Below is an exact breakdown comparing freelancers, traditional agencies, and <a href="/website" style="color:#00e599;">WebNavi Website Packages</a>.
+      When business owners in Hyderabad search for <code>webdesign</code> or <em>"website designer near me"</em>, they quickly notice a confusing gap in quotes. One freelancer quotes ₹4,000 for a broken single-page template, while a traditional agency in Madhapur or Banjara Hills quotes ₹45,000 plus ₹12,000/year for "maintenance and hosting."
     </p>
+    <p>
+      The truth is that a fast, custom-built business website does not require bloated WordPress plugins or agency overhead. What actually drives calls, WhatsApp inquiries, and Google rankings is clean server-rendered HTML, instant mobile loading on 4G/5G networks, transparent domain ownership, and local Hyderabad search signals. Below is how the three main options compare in 2027.
+    </p>
+
     <div class="art-table-wrap">
       <table class="art-table">
         <caption>Hyderabad &amp; India Web Design Comparison (2027)</caption>
@@ -78,106 +106,204 @@
           <tr>
             <th scope="col">Criteria</th>
             <th scope="col">Freelancer / DIY Template</th>
-            <th scope="col">Traditional Agency</th>
+            <th scope="col">Traditional Web Agency</th>
             <th scope="col" style="color:#00e599;">WebNavi (webnavi.in)</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <th scope="row">One-Time Design Cost</th>
-            <td>₹5,000–₹12,000 (variable)</td>
+            <td>₹5,000–₹12,000 (variable quality)</td>
             <td>₹15,000–₹80,000+</td>
             <td><a href="/website" style="color:#00e599;">₹7,000 / ₹15,000 / ₹25,000</a></td>
           </tr>
           <tr>
             <th scope="row">Domain (.com / .in)</th>
-            <td>Often extra + teaser hikes</td>
-            <td>Locked under agency account</td>
+            <td>Often extra + surprise renewal hikes</td>
+            <td>Frequently locked under agency email</td>
             <td><a href="/domains" style="color:#00e599;">₹999 Yr 1, ₹1,349/yr</a> in your own name</td>
           </tr>
           <tr>
             <th scope="row">Hosting &amp; SSL</th>
-            <td>Budget shared cPanel</td>
-            <td>₹6,000–₹12,000/yr markup</td>
+            <td>Slow shared cPanel</td>
+            <td>₹6,000–₹12,000/yr agency markup</td>
             <td><a href="/hosting" style="color:#00e599;">Managed NVMe + Cloudflare SSL</a></td>
           </tr>
           <tr>
             <th scope="row">SEO / GEO / AEO Ready</th>
-            <td>Usually missing</td>
-            <td>Extra ₹10,000+/mo retainer</td>
+            <td>Usually skipped</td>
+            <td>Sold separately at ₹10,000+/mo</td>
             <td>Built-in + optional <a href="/seo" style="color:#00e599;">₹5,000/mo+ growth</a></td>
           </tr>
           <tr>
+            <th scope="row">Mobile Page Speed</th>
+            <td>3–6 seconds (heavy themes)</td>
+            <td>2–4 seconds</td>
+            <td>Under 1 second (clean HTML/CSS)</td>
+          </tr>
+          <tr>
             <th scope="row">Customer Support</th>
-            <td>Hard to reach after delivery</td>
-            <td>Ticket-based</td>
+            <td>Hard to reach post-launch</td>
+            <td>Ticket-based delays</td>
             <td>1 full year included</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <h2 class="art-h2">WebNavi Web Design Packages Compared</h2>
+    <h2 id="traps" class="art-h2">2. The 6 Hidden Traps in Agency &amp; DIY Web Design Quotes</h2>
+    <p>
+      Before signing any web design contract in Hyderabad or buying a DIY builder subscription, watch out for these six common traps that cost small businesses thousands of extra rupees every year:
+    </p>
+    <div class="art-card">
+      <ol class="art-list">
+        <li><strong>Domain Ownership Lock-In:</strong> Many agencies register your <code>.com</code> or <code>.in</code> under their own reseller account. If you ever switch designers, they refuse to hand over the EPP/Auth transfer code. On WebNavi, every domain is registered directly under your legal name, email, and phone in ICANN WHOIS records.</li>
+        <li><strong>Teaser Year-1 Domain Renewals:</strong> Big registrars advertise low Year-1 promos and then jump renewals to ₹1,499–₹1,700+/yr + GST in Year 2. We publish exact <a href="/domains" style="color:#00e599;">₹999 Year-1 and ₹1,349/yr renewal rates</a> upfront.</li>
+        <li><strong>Bloated WordPress Page Builders:</strong> Installing 25+ plugins makes sites slow on mobile data and vulnerable to security hacks unless you pay monthly maintenance fees.</li>
+        <li><strong>Missing Google Search Console &amp; Sitemap Setup:</strong> A beautiful website that Google never indexes brings zero customers. Every WebNavi site ships with clean <code>robots.txt</code>, XML <code>sitemap.xml</code>, canonical tags, and verification support.</li>
+        <li><strong>Client-Side JavaScript Blindness:</strong> Heavy React/SPA templates often render blank HTML to AI crawlers (ChatGPT, Perplexity) and Googlebot. Server-rendered HTML ensures every heading, price table, and phone number is readable immediately.</li>
+        <li><strong>Pay-Per-Edit Hostage Fees:</strong> Agencies often charge ₹1,000–₹2,500 just to change a phone number or add a banner. WebNavi includes 1 full year of customer support with every website package.</li>
+      </ol>
+    </div>
+
+    <h2 id="packages" class="art-h2">3. WebNavi Web Design Packages Compared (₹7K / ₹15K / ₹25K)</h2>
+    <p>
+      We keep <a href="/website" style="color:#00e599;">WebNavi website pricing</a> simple and transparent so local businesses in Hyderabad, Secunderabad, and across Telangana know the exact one-time cost before starting.
+    </p>
+
     <div class="art-table-wrap">
       <table class="art-table">
-        <caption>Choose the Right Web Design Tier for Your Business</caption>
+        <caption>WebNavi One-Time Website Design Packages (2027)</caption>
         <thead>
           <tr>
             <th scope="col">Package</th>
-            <th scope="col">Price</th>
-            <th scope="col">Pages &amp; Domain</th>
-            <th scope="col">Best For</th>
+            <th scope="col">One-Time Price</th>
+            <th scope="col">Pages &amp; Domain Included</th>
+            <th scope="col">Core Deliverables</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <th scope="row">Starter Plan</th>
-            <td>₹7,000 one-time</td>
+            <td>₹7,000</td>
             <td>Up to 5 pages (Domain separate at ₹999)</td>
-            <td>Local clinics, salons, consultants &amp; shops</td>
+            <td>Mobile-responsive UI, WhatsApp chat, lead form, SSL, basic SEO/GEO/AEO, 1-yr support</td>
           </tr>
           <tr>
-            <th scope="row">Growth Plan</th>
-            <td>₹15,000 one-time</td>
+            <th scope="row">Growth Plan (Popular)</th>
+            <td>₹15,000</td>
             <td>Up to 10 custom pages + <strong>1-Yr .com/.in Domain</strong></td>
-            <td>Growing SMEs targeting Hyderabad &amp; Telangana leads</td>
+            <td>Custom brand styling, hosting setup, Google Maps &amp; Search Console, email routing, 1-yr support</td>
           </tr>
           <tr>
             <th scope="row">Pro / Enterprise</th>
-            <td>₹25,000 one-time</td>
-            <td>15+ pages + <strong>1-Yr Domain</strong> + booking/catalog</td>
-            <td>Multi-branch businesses, e-commerce &amp; custom workflows</td>
+            <td>₹25,000</td>
+            <td>15+ / unlimited pages + <strong>1-Yr Domain</strong></td>
+            <td>E-commerce catalog / booking / API modules, rich JSON-LD schema, priority engineering, 1-yr support</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <h2 class="art-h2">What Makes a Business Website Rank #1 on Google &amp; AI Search?</h2>
+    <h2 id="industries" class="art-h2">4. Industry Blueprints: What Works Best in Hyderabad</h2>
+    <p>
+      Different local industries convert visitors differently. Here is how we tailor web design layouts for high-growth sectors across Hyderabad and Telangana:
+    </p>
+
+    <h3 class="art-h3">Clinics, Dental Studios &amp; Diagnostics (Kukatpally, Jubilee Hills, Secunderabad)</h3>
+    <p>
+      Patients searching for a dentist or clinic check two things before booking: doctor credentials and clinic location. We structure clean doctor profile cards, treatment pages, Google Maps directions, and a sticky <strong>1-tap WhatsApp appointment button</strong> so patients book directly without aggregator commissions.
+    </p>
+
+    <h3 class="art-h3">Restaurants, Cafes &amp; Cloud Kitchens (Madhapur, Gachibowli, Banjara Hills)</h3>
+    <p>
+      Food delivery apps take 25%–32% per order. A fast mobile menu website with direct WhatsApp bulk catering inquiries and FSSAI trust badges lets corporate offices in HITEC City and Gachibowli order directly from you.
+    </p>
+
+    <h3 class="art-h3">Boutiques, Interior Designers &amp; Local Retail</h3>
+    <p>
+      Instagram reach fluctuates every month. A fast portfolio catalog on your own domain turns social followers into permanent Google-searchable customers with inquiry forms that capture project budgets and timelines.
+    </p>
+
+    <h3 class="art-h3">B2B Services, Agencies, Real Estate &amp; Coaching Institutes (Ameerpet, Begumpet)</h3>
+    <p>
+      B2B buyers and parents researching institutes compare transparent pricing tables and verified testimonials. Having clear HTML tables, downloadable brochures, and LocalBusiness schema helps your brand show up in both Google Search and AI recommendations.
+    </p>
+
+    <h2 id="ranking" class="art-h2">5. How Modern Web Design Ranks #1 on Google &amp; AI Search (SEO + GEO + AEO)</h2>
+    <p>
+      In 2027, great <strong>webdesign</strong> is not just about colors and fonts—it is about how search engines and AI assistants read your site. Every WebNavi site is engineered around three pillars:
+    </p>
     <div class="art-card">
       <ul class="art-list">
-        <li><strong>Server-Rendered Speed:</strong> Clean HTML5/CSS that loads in under 1 second on Airtel/Jio 4G and 5G across India.</li>
-        <li><strong>Clear Titles, H1s &amp; Comparison Tables:</strong> Google Search, ChatGPT, and Perplexity extract structured HTML tables and direct answers—never hide pricing inside images.</li>
-        <li><strong>100% Domain &amp; DNS Control:</strong> Register your domain directly under your legal name and manage records in <a href="/dns-manager" style="color:#00e599;">Cloudflare Anycast DNS</a>—compare our transparent rates against <a href="/vs/godaddy" style="color:#00e599;">GoDaddy</a>, <a href="/vs/hostinger" style="color:#00e599;">Hostinger</a>, and <a href="/vs/namecheap" style="color:#00e599;">Namecheap</a>.</li>
-        <li><strong>Local Hyderabad &amp; Telangana Geo Signals:</strong> Verified Google Business Profile, IN-TG geo meta tags, and LocalBusiness schema across Madhapur, HITEC City, Gachibowli, Banjara Hills, Jubilee Hills, Kukatpally, Secunderabad, Warangal, and Karimnagar.</li>
+        <li><strong>SEO (Google Organic Search):</strong> Front-loaded 40–55 character <code>&lt;title&gt;</code> tags, single keyword-aligned <code>&lt;h1&gt;</code>, self-referencing canonical URLs, XML sitemaps, and clean internal linking between service pages and blog guides.</li>
+        <li><strong>GEO (Local Maps &amp; Near-Me Visibility):</strong> <code>IN-TG</code> geo meta tags, Hyderabad/Telangana service area signals, and Google Business Profile verification so local buyers find you on Google Maps.</li>
+        <li><strong>AEO (AI Overviews, ChatGPT &amp; Perplexity):</strong> Direct 100-word answers at the top of pages, question-based <code>&lt;h2&gt;</code> headings, real semantic HTML <code>&lt;table&gt;</code> comparisons, <code>llms.txt</code> discovery files, and open bot access for <code>Googlebot</code>, <code>Bingbot</code>, <code>OAI-SearchBot</code>, and <code>PerplexityBot</code>.</li>
       </ul>
     </div>
+    <p>
+      Want ongoing monthly keyword expansion and backlinks? Explore our <a href="/seo" style="color:#00e599;">Hyderabad SEO, GEO &amp; AEO growth plans starting at ₹5,000/month</a> or read our <a href="/blog/local-seo-geo-aeo-hyderabad-telangana-2027" style="color:#00e599;">2027 Local SEO, GEO &amp; AEO Playbook</a>.
+    </p>
 
-    <h2 class="art-h2">Frequently Asked Questions About Web Design in Hyderabad</h2>
+    <h2 id="domains" class="art-h2">6. Domain Ownership &amp; Registrar Math</h2>
+    <p>
+      Your website needs a reliable domain name (<code>.com</code> or <code>.in</code>). Many Indian businesses lose money in Year 2 when introductory registrar discounts expire. On <a href="/domains" style="color:#00e599;">WebNavi Domains</a>, <code>.com</code> and <code>.in</code> cost <strong>₹999 for Year 1</strong> and renew at a flat <strong>₹1,349/year</strong> with Cloudflare Anycast DNS included.
+    </p>
+    <p>
+      See our full side-by-side 3-year pricing math:
+      <a href="/vs/godaddy" style="color:#00e599;">WebNavi vs GoDaddy India</a> &bull;
+      <a href="/vs/hostinger" style="color:#00e599;">WebNavi vs Hostinger India</a> &bull;
+      <a href="/vs/namecheap" style="color:#00e599;">WebNavi vs Namecheap</a>.
+    </p>
+
+    <h2 id="areas" class="art-h2">7. Areas We Serve Across Hyderabad &amp; Telangana</h2>
+    <p>
+      WebNavi works directly with businesses across Greater Hyderabad—including <strong>Madhapur, HITEC City, Gachibowli, Kondapur, Banjara Hills, Jubilee Hills, Kukatpally, Miyapur, Secunderabad, Ameerpet, Begumpet, Somajiguda, LB Nagar, Dilsukhnagar, and Uppal</strong>—as well as growing commercial hubs across Telangana including <strong>Warangal, Karimnagar, Nizamabad, Khammam, Nalgonda, and Mahabubnagar</strong>, plus clients across India.
+    </p>
+
+    <h2 id="checklist" class="art-h2">8. 7-Step Launch Checklist Before Paying Any Web Designer</h2>
     <div class="art-card">
-      <h3>Do I own my domain and website after paying WebNavi?</h3>
-      <p>Yes. Every domain is registered under your own name, email, and phone number in ICANN WHOIS records with direct EPP/Auth transfer code access and Cloudflare DNS control.</p>
-    </div>
-    <div class="art-card">
-      <h3>Can I buy only a domain first and add web design later?</h3>
-      <p>Yes. Search and lock your <code>.com</code> or <code>.in</code> domain for ₹999 on <a href="/" style="color:#00e599;">WebNavi Home</a>, and apply for a <a href="/website" style="color:#00e599;">website package</a> whenever you are ready.</p>
-    </div>
-    <div class="art-card">
-      <h3>How do I get started with WebNavi web design today?</h3>
-      <p>Visit <a href="/website" style="color:#00e599;">WebNavi Website Plans</a> to pick ₹7,000, ₹15,000, or ₹25,000, or submit your project directly on <a href="/website-apply" style="color:#00e599;">Apply Now</a>.</p>
+      <ol class="art-list">
+        <li>Confirm the domain will be registered in <strong>your own name and email</strong> in ICANN WHOIS.</li>
+        <li>Verify Year-1 and Year-2+ domain renewal prices in writing before checkout.</li>
+        <li>Ensure Cloudflare SSL (HTTPS) and DNS access (<code>/dns-manager</code>) are included.</li>
+        <li>Test mobile layout on a 375px phone screen with zero horizontal scrolling.</li>
+        <li>Confirm WhatsApp click-to-chat and lead forms route directly to your business number/email.</li>
+        <li>Check that <code>sitemap.xml</code>, <code>robots.txt</code>, and Google/Bing verification tags are installed.</li>
+        <li>Get a clear one-time build price with 1-year support instead of vague monthly retainers.</li>
+      </ol>
     </div>
 
-    <div style="margin-top:2rem; text-align:center;">
-      <a href="/website" class="btn btn-yellow" style="padding:0.95rem 1.85rem; font-size:1rem;">Explore Web Design Plans (₹7,000+) &rarr;</a>
+    <h2 id="faq" class="art-h2">9. Frequently Asked Questions About Web Design in Hyderabad</h2>
+    <div class="art-card">
+      <h3>How much does a small business website cost in Hyderabad in 2027?</h3>
+      <p>On WebNavi, one-time business website packages start at <strong>₹7,000</strong> (Starter, up to 5 pages), <strong>₹15,000</strong> (Growth, up to 10 pages + 1-year domain), and <strong>₹25,000</strong> (Pro, 15+ pages + custom integrations + 1-year domain).</p>
+    </div>
+    <div class="art-card">
+      <h3>Do I own my domain and DNS settings?</h3>
+      <p>Yes. Every domain is registered under your legal registrant details with direct Cloudflare Anycast DNS control in your WebNavi dashboard and EPP/Auth transfer codes available anytime.</p>
+    </div>
+    <div class="art-card">
+      <h3>Can I register only a domain first and build my website later?</h3>
+      <p>Yes. You can register a <code>.com</code> or <code>.in</code> domain for ₹999 on <a href="/" style="color:#00e599;">webnavi.in</a> today and launch your website whenever you are ready.</p>
+    </div>
+    <div class="art-card">
+      <h3>Is hosting included with WebNavi website plans?</h3>
+      <p>Yes—<a href="/hosting" style="color:#00e599;">managed NVMe cloud hosting</a> with automatic Cloudflare SSL is provisioned directly for WebNavi website clients.</p>
+    </div>
+    <div class="art-card">
+      <h3>How does WebNavi help my website appear on Google Maps and ChatGPT?</h3>
+      <p>We build every site with fast server-rendered HTML, clean comparison tables, Q&amp;A headings, <code>LocalBusiness</code> schema, <code>llms.txt</code>, and Google/Bing Webmaster verification—and offer dedicated <a href="/seo" style="color:#00e599;">SEO, GEO &amp; AEO plans</a> starting at ₹5,000/month.</p>
+    </div>
+
+    <div class="art-cta-box">
+      <div class="art-pill" style="margin-bottom:0.6rem;">READY TO LAUNCH IN 2027?</div>
+      <h2 style="color:#fff; font-size:1.65rem; margin:0 0 0.65rem;">Launch Your Website &amp; Own Your Domain Today</h2>
+      <p style="color:#9cb1a6; max-width:560px; margin:0 auto 1.35rem;">Start with a ₹999 domain or pick a one-time ₹7,000–₹25,000 business website plan with 1-year support and built-in SEO/GEO/AEO.</p>
+      <div style="display:flex; justify-content:center; gap:0.85rem; flex-wrap:wrap;">
+        <a href="/website" class="btn btn-yellow" style="padding:0.9rem 1.75rem; font-size:0.98rem;">View Web Design Plans (₹7,000+) &rarr;</a>
+        <a href="/domains" class="btn btn-dark" style="padding:0.9rem 1.5rem; font-size:0.95rem; border-color:#204c3b;">Search Domains (₹999)</a>
+      </div>
     </div>
   </main>
 
